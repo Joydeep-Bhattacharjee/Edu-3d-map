@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "build:campus": "node scripts/campus-model/build.mjs"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.1",

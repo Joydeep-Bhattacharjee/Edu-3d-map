@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import re
 from typing import Annotated
 
 from fastapi import APIRouter, Query, Response
@@ -30,10 +29,6 @@ from app.services import campus_data as service
 from app.services.room_resolver import normalize_alias
 
 router = APIRouter(prefix="/admin", tags=["admin"])
-
-
-def mesh_key(*parts: str) -> str:
-    return "_".join(re.sub(r"[^A-Z0-9]", "", p.upper()) for p in parts)
 
 
 # ------------------------------------------------------------------ campuses and buildings
@@ -124,7 +119,7 @@ def create_room(body: RoomIn, db: DbDep, admin: AdminDep) -> Room:
         type=body.type,
         capacity=body.capacity,
         mesh_name=body.mesh_name
-        or mesh_key(building.campus.slug, building.code, f"F{floor.level}", f"R{body.code}"),
+        or service.mesh_key(building.campus.slug, building.code, f"F{floor.level}", f"R{body.code}"),
         layout=body.layout.model_dump() if body.layout else None,
     )
     db.add(room)

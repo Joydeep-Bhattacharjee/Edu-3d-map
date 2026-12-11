@@ -19,7 +19,7 @@ function hasUnknownRooms(building: Building): boolean {
 
 /** What the map shows, the campus or one building, that is not where it really is. */
 export function layoutNote(campus: Campus, building: Building | undefined): string | null {
-  if (building) return hasUnknownRooms(building) ? "Rooms are drawn in a simple grid. Their real positions are not known yet." : null;
-  const isUnplaced = campus.buildings.some((b) => b.footprint === null);
-  return isUnplaced ? "Some buildings are drawn in a row. Their real positions are not known yet." : null;
+  if (building && hasUnknownRooms(building)) return "Rooms are drawn in a simple grid. Their real positions are not known yet.";
+  if (!building && campus.buildings.some((b) => b.footprint === null)) return "Some buildings are drawn in a row. Their real positions are not known yet.";
+  return campus.site?.note ?? null;
 }

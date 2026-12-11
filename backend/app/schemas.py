@@ -78,11 +78,80 @@ class BuildingOut(ORM):
     floors: list[FloorOut]
 
 
+class Landmark(BaseModel):
+    """A place named on the map, in metres: x east, y up, z south."""
+
+    name: Annotated[str, Field(min_length=1, max_length=64)]
+    x: float
+    y: float
+    z: float
+
+
+class CampusPlace(BaseModel):
+    """A place inside a building, listed beside the map."""
+
+    name: Annotated[str, Field(min_length=1, max_length=64)]
+    category: Annotated[str, Field(min_length=1, max_length=32)]
+    building: Code
+    level: int = 0
+
+
+class TourStop(BaseModel):
+    """A spot on the campus with photos taken there. x east, y eye height, z south, in metres."""
+
+    name: Annotated[str, Field(min_length=1, max_length=64)]
+    area: Annotated[str, Field(min_length=1, max_length=64)]
+    building: Code | None = None
+    level: int = 0
+    x: float
+    y: float
+    z: float
+    look: tuple[float, float, float]
+    photos: Annotated[list[Annotated[str, Field(max_length=500, pattern=r"^(https://|/[^/])")]], Field(min_length=1)]
+    captions: dict[str, Annotated[str, Field(min_length=1, max_length=200)]] = {}  # by photo: what it shows
+
+    @model_validator(mode="after")
+    def _captions_have_photos(self) -> Self:
+        unknown = sorted(set(self.captions) - set(self.photos))
+        if unknown:
+            raise ValueError(f"{self.name} has captions for photos it does not have: {', '.join(unknown)}")
+        return self
+
+
+class CampusWalk(BaseModel):
+    """Walking through the campus in 3D."""
+
+    url: Annotated[str, Field(max_length=500, pattern=r"^(https://|/[^/])")]  # where one can walk: frontend walkGrid.ts
+    start: Annotated[str, Field(min_length=1, max_length=64)]  # the tour stop where a walk begins
+
+
+class CampusSite(BaseModel):
+    """The grounds around the buildings."""
+
+    model_url: Annotated[str, Field(max_length=500, pattern=r"^(https://|/[^/])")]
+    note: Annotated[str, Field(max_length=200)] | None = None  # shown on the map, e.g. that it is a draft
+    view: tuple[float, float, float] | None = None  # from the campus toward the camera: x east, y up, z south
+    title: Annotated[str, Field(max_length=120)] | None = None  # the university's name
+    photo: Annotated[str, Field(max_length=500, pattern=r"^(https://|/[^/])")] | None = None
+    attribution: Annotated[str, Field(max_length=120)] | None = None  # whose map data the model uses
+    landmarks: list[Landmark] = []
+    places: list[CampusPlace] = []
+    tour: list[TourStop] = []
+    walk: CampusWalk | None = None
+
+    @model_validator(mode="after")
+    def _walk_starts_on_the_tour(self) -> Self:
+        if self.walk and self.walk.start not in {stop.name for stop in self.tour}:
+            raise ValueError(f"The walk starts at {self.walk.start}, which is not a stop of the tour")
+        return self
+
+
 class CampusOut(ORM):
     id: int
     slug: str
     name: str
     calendar: str
+    site: CampusSite | None
     buildings: list[BuildingOut]
 
 

@@ -50,11 +50,58 @@ export interface Building {
   floors: Floor[];
 }
 
+/** A named place on the map, in metres: x east, y up, z south. */
+export interface Landmark {
+  name: string;
+  x: number;
+  y: number;
+  z: number;
+}
+
+/** A place inside a building, by the building's code and the floor's level. */
+export interface CampusPlace {
+  name: string;
+  category: string;
+  building: string;
+  level: number;
+}
+
+/** A spot with photos taken there: x east, y eye height, z south, in metres. */
+export interface TourStop {
+  name: string;
+  area: string;
+  building: string | null;
+  level: number;
+  x: number;
+  y: number;
+  z: number;
+  look: [number, number, number];
+  photos: string[];
+  /** What a photo shows, by photo. Missing from campus data saved offline before captions existed. */
+  captions?: Record<string, string>;
+}
+
+export interface CampusSite {
+  model_url: string;
+  title: string | null;
+  photo: string | null;
+  attribution: string | null;
+  places: CampusPlace[];
+  tour: TourStop[];
+  /** Where one can walk (see features/map/walkGrid.ts), and the tour stop where a walk starts. Missing from campus data saved offline before walks existed. */
+  walk?: { url: string; start: string } | null;
+  note: string | null;
+  /** From the campus toward the camera, when the map opens. */
+  view: [number, number, number] | null;
+  landmarks: Landmark[];
+}
+
 export interface Campus {
   id: number;
   slug: string;
   name: string;
   calendar: string;
+  site: CampusSite | null;
   buildings: Building[];
 }
 

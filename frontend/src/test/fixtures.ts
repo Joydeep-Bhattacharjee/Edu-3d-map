@@ -9,6 +9,7 @@ export const CAMPUS: Campus = {
   slug: "main",
   name: "Main Campus",
   calendar: "default",
+  site: null,
   buildings: [
     {
       id: 10,

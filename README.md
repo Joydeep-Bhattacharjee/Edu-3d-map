@@ -13,6 +13,7 @@ without WebGL. Students keep the data current by uploading their section's routi
 | Area | What works |
 | --- | --- |
 | Map | Campus → building → floor → room, colour **and** icon per status, "free until", room search, shareable links, a strip of free rooms on the start screen |
+| Walking | Walk through the campus at eye height: click or tap the floor to go there, drag to look round. From the entrance to the lobby, the library and the other places in the photos. The flat map turns all the way round |
 | Time | "Now" (campus time, Asia/Dhaka) or any day and time; semester switch |
 | Status | Occupied, Free, Probably free, Unknown, Closed. No data is never shown as free (see below) |
 | List view | Filters by status, building, floor, type and length of free gap; WebGL fallback |
@@ -38,6 +39,7 @@ python -m venv .venv
 pip install -r requirements-dev.txt
 copy .env.example .env            # macOS/Linux: cp .env.example .env  (turns on dev sign-in)
 python -m app.seed --reset        # placeholder campuses, rooms and a Fall 2026 routine
+python -m app.load_campus data/edu_main.json   # the real Main campus, in place of the made-up one
 uvicorn app.main:create_app --factory --reload
 
 # Web app: http://localhost:5173 (proxies /api to the API above)
@@ -102,6 +104,20 @@ For production:
 Start from an empty database instead of running `app.seed`, so the placeholder users, rooms and classes are gone.
 A placeholder building keeps its label even when an admin renames it, because its rooms and classes are still
 made up.
+
+## The campus model
+
+`frontend/scripts/campus-model/` builds the 3D models of East Delta University's Main campus: run
+`npm run build:campus` in `frontend/` after changing it. `backend/data/edu_main.json` lists its buildings and
+the rooms known so far; run `python -m app.load_campus data/edu_main.json` after changing that.
+
+The same command works out where people can walk, from the floors, walls, doors and stairs of the models, and saves it
+in `frontend/public/models/edu/walk.json`. Run it after changing a model or moving a stop of the photo tour. It prints
+the stops that cannot be reached on foot.
+
+It is a first draft from the owner's photos. Outlines were measured on satellite imagery, with building and road
+locations from OpenStreetMap (© OpenStreetMap contributors). Heights, and most of the inside, are estimates, and
+the map says so.
 
 ## Project layout
 

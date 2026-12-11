@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable
 
 from sqlalchemy import or_, select
@@ -26,6 +27,11 @@ from app.models import (
 
 def department_codes(values: Iterable[str]) -> list[str]:
     return sorted({" ".join(v.split()).upper() for v in values})
+
+
+def mesh_key(*parts: str) -> str:
+    """The stable name that links a room to its mesh in a 3D model, such as MAIN_B1_F3_R301."""
+    return "_".join(re.sub(r"[^A-Z0-9]", "", p.upper()) for p in parts)
 
 
 def ensure_calendar_unused(db: Session, campus: Campus) -> None:

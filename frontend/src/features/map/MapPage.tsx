@@ -1,8 +1,8 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useNavigate } from "react-router";
 import { useShallow } from "zustand/react/shallow";
 
-import type { Building, Floor, Room } from "../../api/types";
+import type { Building, Floor, Landmark, Room, TourStop } from "../../api/types";
 import { AvailabilityBar } from "../../components/AvailabilityBar";
 import { ErrorBoundary } from "../../components/ErrorBoundary";
 import { Legend } from "../../components/Legend";
@@ -17,10 +17,20 @@ import { RoomPanel } from "../room/RoomPanel";
 import { FreeNowStrip } from "./FreeNowStrip";
 import type { FreeCounts } from "./labelPlacement";
 import { countFree } from "./labelPlacement";
-import { Breadcrumb, FloorStepper, SceneFallback } from "./MapOverlays";
+import type { FlightRequest, TurnRequest, ZoomRequest } from "./CameraRig";
+import { Breadcrumb, FloorStepper, MapButtons, SceneFallback } from "./MapOverlays";
+import type { TourPosition } from "./photoTour";
+import { PhotoViewer } from "./PhotoViewer";
+import { PlacesPanel } from "./PlacesPanel";
+import { useFullScreen } from "./useFullScreen";
+import { useWalk } from "./useWalk";
+import { WalkHud } from "./WalkHud";
 
 const loadScene = () => import("./CampusScene");
 const CampusScene = lazy(loadScene);
+/** Narrower than this, the list of places starts closed and the map gets the room. */
+const PANEL_MIN_WIDTH = 1280;
+const PHONE_WIDTH = 768;
 const LIST_FALLBACK = "/list?fallback=webgl";
 
 let webGLSupport: boolean | null = null;
@@ -56,6 +66,16 @@ export function MapPage() {
     })),
   );
   const isWebGL = useMemo(supportsWebGL, []);
+  const [zoom, setZoom] = useState<ZoomRequest>({ id: 0, direction: 1 });
+  const [flight, setFlight] = useState<FlightRequest>({ id: 0, to: [0, 0, 0] });
+  const [isPanelOpen, setPanelOpen] = useState(() => window.innerWidth >= PANEL_MIN_WIDTH);
+  const [isFlat, setFlat] = useState(true); // the plain map first, the 3D one a press away
+  const [photo, setPhoto] = useState<TourPosition | null>(null);
+  const [turn, setTurn] = useState<TurnRequest>({ id: 0, direction: 0 });
+  const walk = useWalk(campus?.site, photo !== null);
+  const map = useRef<HTMLDivElement>(null);
+  const needle = useRef<HTMLSpanElement>(null);
+  const { isFullScreen, toggle: toggleFullScreen } = useFullScreen(map);
   useEffect(() => {
     // Fetch the 3D code together with the campus data, not after it. A failure shows when it is drawn.
     if (isWebGL) loadScene().catch(() => undefined);
@@ -75,8 +95,35 @@ export function MapPage() {
 
   const note = campus ? layoutNote(campus, building) : null;
   const openBuilding = (b: Building) => selectBuilding(b.id, defaultFloorId(b));
+  const site = campus?.site;
+  const tour: readonly TourStop[] = site?.tour ?? [];
+  const { entrance, isWalking } = walk;
+  const closePanelOnPhone = () => {
+    if (window.innerWidth < PHONE_WIDTH) setPanelOpen(false);
+  };
+  const openPhotos = (stop: number) => setPhoto({ stop, photo: 0 });
+  const walkFrom = (stop: TourStop) => {
+    resetView();
+    setPhoto(null);
+    closePanelOnPhone();
+    walk.go(stop, true);
+  };
+  const openPlace = (b: Building, level: number) => {
+    walk.stop();
+    selectBuilding(b.id, b.floors.find((f) => f.level === level)?.id ?? defaultFloorId(b));
+    closePanelOnPhone();
+  };
+  const flyTo = ({ x, y, z }: Landmark) => {
+    walk.stop();
+    resetView();
+    setFlight(({ id }) => ({ id: id + 1, to: [x, Math.max(0, y - 3), z] }));
+    closePanelOnPhone();
+  };
   const openRoom = (room: Room, f: Floor) => focusRoom({ buildingId: room.building_id, floorId: f.id, roomId: room.id });
-  const openEntry = (e: RoomEntry) => focusRoom({ buildingId: e.building.id, floorId: e.floor.id, roomId: e.room.id });
+  const openEntry = (e: RoomEntry) => {
+    walk.stop();
+    focusRoom({ buildingId: e.building.id, floorId: e.floor.id, roomId: e.room.id });
+  };
 
   return (
     <div className="flex h-full flex-col">
@@ -85,7 +132,9 @@ export function MapPage() {
         <RoomSearch entries={entries} statuses={statuses} onSelect={openEntry} />
       </AvailabilityBar>
 
-      <div className="relative min-h-0 flex-1">
+      <div className="relative flex min-h-0 flex-1">
+      {campus && site && isPanelOpen && <PlacesPanel campus={campus} site={site} onBuilding={openPlace} onLandmark={flyTo} onPhotos={openPhotos} onClose={() => setPanelOpen(false)} />}
+      <div ref={map} className="relative min-h-0 min-w-0 flex-1 bg-paper">
         {campus ? (
           <ErrorBoundary fallback={<SceneFallback reason="Your device could not draw the 3D map." />}>
             <Suspense fallback={<p className="p-6 text-sm text-ink-3">Loading 3D map…</p>}>
@@ -96,6 +145,13 @@ export function MapPage() {
                 floorId={floorId}
                 roomId={roomId}
                 cameraNonce={cameraNonce}
+                zoom={zoom}
+                flight={flight}
+                turn={turn}
+                isFlat={Boolean(site) && isFlat}
+                walk={walk.scene}
+                needle={needle}
+                onPhoto={openPhotos}
                 onSelectBuilding={openBuilding}
                 onSelectRoom={openRoom}
                 onClearRoom={() => selectRoom(null)}
@@ -107,14 +163,31 @@ export function MapPage() {
           <p className="p-6 text-sm text-ink-3">Loading campus…</p>
         )}
 
-        {campus && (
+        {campus && !isWalking && (
           <div className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-            <div className="pointer-events-auto">
+            <div className="pointer-events-auto flex flex-wrap items-center gap-2">
+              {site && !isPanelOpen && (
+                <button type="button" className="btn btn-ink" onClick={() => setPanelOpen(true)}>
+                  Places
+                </button>
+              )}
+              {entrance && (
+                <button type="button" className="btn btn-ink" onClick={() => walkFrom(entrance)}>
+                  Walk inside
+                </button>
+              )}
               <Breadcrumb campus={campus} building={building} floorName={floor ? floorLabel(floor) : null} onCampus={resetView} />
             </div>
-            <button type="button" className="btn btn-line pointer-events-auto bg-paper" onClick={resetView}>
-              Reset view
-            </button>
+            <MapButtons
+              onReset={resetView}
+              onZoom={(direction) => setZoom(({ id }) => ({ id: id + 1, direction }))}
+              onFullScreen={toggleFullScreen}
+              isFullScreen={isFullScreen}
+              onFlat={site ? () => setFlat((flat) => !flat) : undefined}
+              isFlat={Boolean(site) && isFlat}
+              onTurn={(direction) => setTurn(({ id }) => ({ id: id + 1, direction }))}
+              needle={needle}
+            />
           </div>
         )}
 
@@ -127,13 +200,31 @@ export function MapPage() {
           </div>
         )}
 
-        <div className="pointer-events-none absolute inset-x-3 bottom-3 space-y-2 *:pointer-events-auto">
+        <div className={`pointer-events-none absolute inset-x-3 bottom-3 space-y-2 *:pointer-events-auto ${isWalking ? "hidden" : ""}`}>
           {note && <p className="plate w-fit px-3 py-2 text-xs text-ink-2">{note}</p>}
           <div className="w-fit">
             <Legend />
           </div>
           {!building && !selectedEntry && <FreeNowStrip entries={entries} statuses={statuses} view={view.view} onSelect={openEntry} />}
         </div>
+
+        {isWalking && (
+          <WalkHud
+            tour={tour}
+            place={walk.place}
+            message={walk.message}
+            isPaused={photo !== null}
+            onHold={walk.hold}
+            onGo={(stop) => walk.go(stop, false)}
+            onPhotos={(stop) => openPhotos(tour.indexOf(stop))}
+            onExit={walk.stop}
+          />
+        )}
+        {photo && <PhotoViewer stops={tour} at={photo} from={isWalking ? "walk" : "map"} onMove={setPhoto} onWalk={entrance ? walkFrom : undefined} onClose={() => setPhoto(null)} />}
+
+        {site?.attribution && (
+          <p className="pointer-events-none absolute right-2 bottom-1 text-[10px] text-ink-2">{site.attribution}</p>
+        )}
 
         {selectedEntry && (
           <RoomPanel
@@ -145,6 +236,7 @@ export function MapPage() {
             onClose={() => selectRoom(null)}
           />
         )}
+      </div>
       </div>
     </div>
   );

@@ -7,6 +7,13 @@ export const ROOM_HEIGHT = 2.6;
 
 export type Vec3 = [number, number, number];
 
+const DRAG_PX = 6;
+
+/** Turning the map ends with a click event too. `delta` is how far the pointer moved, in pixels. */
+export function isDrag({ delta }: { delta: number }): boolean {
+  return delta > DRAG_PX;
+}
+
 export function floorY(level: number): number {
   return level * FLOOR_HEIGHT;
 }

@@ -50,12 +50,12 @@ function middle(values: readonly number[]): number {
 }
 
 /** The whole campus. `storeys` is the number of floors of the tallest building. */
-export function campusFrame(footprints: readonly Footprint[], storeys: number): CameraFrame {
+export function campusFrame(footprints: readonly Footprint[], storeys: number, direction: Vec3 = CORNER_VIEW): CameraFrame {
   const site = footprints.length > 0 ? footprints : [EMPTY_SITE];
   const points = site.flatMap((fp) => boxCorners(fp, 0, floorY(storeys)));
   return {
     target: [middle(points.map((p) => p[0])), floorY(storeys) / 3, middle(points.map((p) => p[2]))],
-    direction: CORNER_VIEW,
+    direction,
     points,
   };
 }
@@ -140,6 +140,29 @@ export function fitFrame({ target, direction, points }: CameraFrame, size: Size,
   return { target, position: [target[0] + back[0] * distance, target[1] + back[1] * distance, target[2] + back[2] * distance] };
 }
 
+/** The same view, aimed so that what has to fit sits in the middle of the screen. Its target stays at the same height. */
+export function centredFrame(frame: CameraFrame, size: Size, insets: Insets): CameraFrame {
+  const back = unit(frame.direction);
+  const right = unit(cross([0, 1, 0], back));
+  const up = cross(back, right);
+  let target = frame.target;
+  for (let round = 0; round < 6; round += 1) {
+    const { position } = fitFrame({ ...frame, target }, size, insets);
+    const distance = Math.hypot(position[0] - target[0], position[1] - target[1], position[2] - target[2]);
+    const seen = frame.points.map((point) => {
+      const offset: Vec3 = [point[0] - target[0], point[1] - target[1], point[2] - target[2]];
+      const depth = distance - dot(offset, back);
+      return [dot(offset, right) / depth, dot(offset, up) / depth] as const;
+    });
+    const [across, above] = [middle(seen.map(([x]) => x)) * distance, middle(seen.map(([, y]) => y)) * distance];
+    const moved = target.map((value, i) => value + (right[i] ?? 0) * across + (up[i] ?? 0) * above) as Vec3;
+    // Sliding along the line of sight does not change the picture: use it to stay at the same height.
+    const slide = back[1] === 0 ? 0 : (frame.target[1] - moved[1]) / back[1];
+    target = [moved[0] + back[0] * slide, moved[1] + back[1] * slide, moved[2] + back[2] * slide];
+  }
+  return { ...frame, target };
+}
+
 /**
  * Sideways camera offset, in metres, that puts the target in the middle of the uncovered part.
  * Signs follow camera-controls' setFocalOffset: +x moves the camera right, +y moves it down.
@@ -148,4 +171,9 @@ export function focalShift(size: Size, insets: Insets, distance: number): [numbe
   const metresPerPixel = distance / pixelsPerTangent(size);
   const [centreX, centreY] = freeCentre(insets);
   return [-centreX * metresPerPixel, centreY * metresPerPixel];
+}
+
+/** How far two fingers turned, from one angle between them to the next. The short way round. */
+export function twistBetween(before: number, after: number): number {
+  return Math.atan2(Math.sin(after - before), Math.cos(after - before));
 }

@@ -4,7 +4,7 @@ import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vitest/config";
 
 // jsdom has no WebGL. These are drawn for real in e2e/smoke.spec.ts; their maths is in tested modules.
-const WEBGL_ONLY = ["CampusScene.tsx", "GltfBuilding.tsx", "ProceduralBuilding.tsx", "SceneLabels.tsx", "useContextLoss.ts"].map(
+const WEBGL_ONLY = ["CampusScene.tsx", "CameraRig.tsx", "WalkRig.tsx", "walkPointer.tsx", "GltfBuilding.tsx", "ProceduralBuilding.tsx", "SceneLabels.tsx", "SiteModel.tsx", "Daylight.tsx", "surfaces.ts", "plants.ts", "paintedTextures.ts", "useContextLoss.ts"].map(
   (file) => `src/features/map/${file}`,
 );
 
@@ -35,9 +35,15 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//],
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => url.pathname.endsWith(".glb") || url.pathname.startsWith("/draco/"),
-            handler: "StaleWhileRevalidate",
+            // Always the newest: an old floor plan (walk.json) in a new model would lead through its walls.
+            urlPattern: ({ url }) => url.pathname.startsWith("/models/"),
+            handler: "NetworkFirst",
             options: { cacheName: "building-models", expiration: { maxEntries: 40 } },
+          },
+          {
+            urlPattern: ({ url }) => /^\/(draco|textures)\//.test(url.pathname),
+            handler: "StaleWhileRevalidate",
+            options: { cacheName: "model-parts", expiration: { maxEntries: 40 } },
           },
         ],
       },

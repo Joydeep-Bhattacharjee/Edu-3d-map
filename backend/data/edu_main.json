@@ -1,0 +1,723 @@
+{
+  "slug": "main",
+  "name": "Main Campus",
+  "calendar": "default",
+  "site": {
+    "model_url": "/models/edu/site.glb",
+    "note": "First draft from photos and a satellite image. Heights and room layouts are estimates.",
+    "walk": {
+      "url": "/models/edu/walk.json",
+      "start": "Entrance"
+    },
+    "title": "East Delta University",
+    "photo": "/models/edu/campus.jpg",
+    "attribution": "Streets © OpenStreetMap contributors",
+    "places": [
+      {
+        "name": "Library",
+        "category": "Study",
+        "building": "ACADEMIC",
+        "level": 1
+      },
+      {
+        "name": "Library, upper floor",
+        "category": "Study",
+        "building": "ACADEMIC",
+        "level": 2
+      },
+      {
+        "name": "Computer labs",
+        "category": "Study",
+        "building": "ACADEMIC",
+        "level": 0
+      },
+      {
+        "name": "Class Room 204",
+        "category": "Study",
+        "building": "ACADEMIC",
+        "level": 1
+      },
+      {
+        "name": "Admissions and University Services",
+        "category": "Offices",
+        "building": "ADMIN",
+        "level": 0
+      },
+      {
+        "name": "Faculty room, entrance",
+        "category": "Offices",
+        "building": "ACADEMIC",
+        "level": 0
+      },
+      {
+        "name": "Dean's and Proctor's rooms",
+        "category": "Offices",
+        "building": "ACADEMIC",
+        "level": 0
+      },
+      {
+        "name": "CSE faculty room",
+        "category": "Offices",
+        "building": "ACADEMIC",
+        "level": 0
+      },
+      {
+        "name": "EEE faculty room",
+        "category": "Offices",
+        "building": "ACADEMIC",
+        "level": 0
+      },
+      {
+        "name": "Lobby",
+        "category": "Facilities",
+        "building": "ACADEMIC",
+        "level": 0
+      },
+      {
+        "name": "Main stairs",
+        "category": "Facilities",
+        "building": "ACADEMIC",
+        "level": 0
+      },
+      {
+        "name": "Water area",
+        "category": "Facilities",
+        "building": "ACADEMIC",
+        "level": 0
+      },
+      {
+        "name": "Washroom",
+        "category": "Facilities",
+        "building": "ACADEMIC",
+        "level": 0
+      },
+      {
+        "name": "Prayer area",
+        "category": "Facilities",
+        "building": "ACADEMIC",
+        "level": 1
+      }
+    ],
+    "view": [
+      0.86,
+      0.5,
+      -0.32
+    ],
+    "landmarks": [
+      {
+        "name": "Amphitheatre",
+        "x": -21,
+        "y": 5,
+        "z": -5
+      },
+      {
+        "name": "Main gate",
+        "x": 13,
+        "y": 7,
+        "z": -34
+      },
+      {
+        "name": "EDU sign",
+        "x": -1,
+        "y": 6,
+        "z": 44.3
+      },
+      {
+        "name": "Field",
+        "x": 16,
+        "y": 2,
+        "z": 31
+      }
+    ],
+    "tour": [
+      {
+        "name": "Main road and gate",
+        "area": "Outside",
+        "building": null,
+        "level": 0,
+        "x": 5,
+        "y": 1.8,
+        "z": 6,
+        "look": [
+          0.2,
+          0,
+          -1
+        ],
+        "photos": [
+          "/photos/edu/15.jpg",
+          "/photos/edu/19.jpg"
+        ]
+      },
+      {
+        "name": "Entrance plaza",
+        "area": "Outside",
+        "building": null,
+        "level": 0,
+        "x": 6,
+        "y": 1.8,
+        "z": 24,
+        "look": [
+          -1,
+          0,
+          -0.15
+        ],
+        "photos": [
+          "/photos/edu/12.jpg",
+          "/photos/edu/13.jpg",
+          "/photos/edu/20.jpg",
+          "/photos/edu/10.jpg"
+        ]
+      },
+      {
+        "name": "LED wall",
+        "area": "Outside",
+        "building": null,
+        "level": 0,
+        "x": -1,
+        "y": 1.8,
+        "z": 11.5,
+        "look": [
+          -1,
+          0,
+          0.2
+        ],
+        "photos": [
+          "/photos/edu/16.jpg",
+          "/photos/edu/9.jpg",
+          "/photos/edu/23.jpg"
+        ]
+      },
+      {
+        "name": "Entrance",
+        "area": "Outside",
+        "building": null,
+        "level": 0,
+        "x": -9.5,
+        "y": 1.9,
+        "z": 23,
+        "look": [
+          -1,
+          0,
+          0
+        ],
+        "photos": [
+          "/photos/edu/14.jpg",
+          "/photos/edu/21.jpg",
+          "/photos/edu/22.jpg",
+          "/photos/edu/26.jpg"
+        ]
+      },
+      {
+        "name": "Field",
+        "area": "Outside",
+        "building": null,
+        "level": 0,
+        "x": 12,
+        "y": 1.7,
+        "z": 28,
+        "look": [
+          1,
+          0,
+          0.4
+        ],
+        "photos": [
+          "/photos/edu/17.jpg",
+          "/photos/edu/18.jpg"
+        ]
+      },
+      {
+        "name": "Passage beside the cafeteria",
+        "area": "Outside",
+        "building": null,
+        "level": 0,
+        "x": -22.2,
+        "y": 1.8,
+        "z": 12.8,
+        "look": [
+          0,
+          0,
+          -1
+        ],
+        "photos": [
+          "/photos/edu/29.jpg",
+          "/photos/edu/27.jpg",
+          "/photos/edu/41.jpg"
+        ]
+      },
+      {
+        "name": "Amphitheatre",
+        "area": "Outside",
+        "building": null,
+        "level": 0,
+        "x": -27.5,
+        "y": 1.8,
+        "z": 10.2,
+        "look": [
+          0.6,
+          0,
+          -0.8
+        ],
+        "photos": [
+          "/photos/edu/30.jpg",
+          "/photos/edu/34.jpg",
+          "/photos/edu/32.jpg",
+          "/photos/edu/36.jpg",
+          "/photos/edu/33.jpg"
+        ]
+      },
+      {
+        "name": "EDU gate and SYNC",
+        "area": "Outside",
+        "building": null,
+        "level": 0,
+        "x": -31.5,
+        "y": 1.8,
+        "z": 9.5,
+        "look": [
+          -1,
+          0,
+          0
+        ],
+        "photos": [
+          "/photos/edu/28.jpg",
+          "/photos/edu/31.jpg",
+          "/photos/edu/35.jpg"
+        ]
+      },
+      {
+        "name": "Roof terrace",
+        "area": "Outside",
+        "building": null,
+        "level": 0,
+        "x": -15,
+        "y": 5.4,
+        "z": 6,
+        "look": [
+          -1,
+          0,
+          0.5
+        ],
+        "photos": [
+          "/photos/edu/37.jpg",
+          "/photos/edu/38.jpg",
+          "/photos/edu/39.jpg"
+        ]
+      },
+      {
+        "name": "Cafeteria",
+        "area": "Cafeteria",
+        "building": "CAFETERIA",
+        "level": 0,
+        "x": -12.6,
+        "y": 1.8,
+        "z": 11.5,
+        "look": [
+          -0.6,
+          0,
+          -0.8
+        ],
+        "photos": [
+          "/photos/edu/24.jpg",
+          "/photos/edu/25.jpg"
+        ]
+      },
+      {
+        "name": "Admissions and University Services",
+        "area": "Admissions and offices",
+        "building": "ADMIN",
+        "level": 0,
+        "x": -16.5,
+        "y": 1.8,
+        "z": 31.5,
+        "look": [
+          -0.7,
+          0,
+          0.6
+        ],
+        "photos": [
+          "/photos/edu/40.jpg",
+          "/photos/edu/42.jpg",
+          "/photos/edu/43.jpg",
+          "/photos/edu/44.jpg"
+        ]
+      },
+      {
+        "name": "Dean's and Proctor's rooms",
+        "area": "Academic building, ground floor",
+        "building": "ACADEMIC",
+        "level": 0,
+        "x": -37,
+        "y": 1.8,
+        "z": 26.6,
+        "look": [
+          -1,
+          0,
+          0.5
+        ],
+        "photos": [
+          "/photos/edu/46.jpg",
+          "/photos/edu/47.jpg"
+        ]
+      },
+      {
+        "name": "Entrance corridor",
+        "area": "Academic building, ground floor",
+        "building": "ACADEMIC",
+        "level": 0,
+        "x": -35,
+        "y": 1.8,
+        "z": 23,
+        "look": [
+          -1,
+          0,
+          0
+        ],
+        "photos": [
+          "/photos/edu/45.jpg"
+        ],
+        "captions": {
+          "/photos/edu/45.jpg": "Glass room: faculty room. Room on the left: Dean's and Proctor's rooms"
+        }
+      },
+      {
+        "name": "Second-floor corridor",
+        "area": "Academic building, second floor",
+        "building": "ACADEMIC",
+        "level": 2,
+        "x": -76,
+        "y": 8.6,
+        "z": 17,
+        "look": [
+          -1,
+          0,
+          0
+        ],
+        "photos": [
+          "/photos/edu/2.jpg"
+        ]
+      },
+      {
+        "name": "Main stairs",
+        "area": "Academic building, ground floor",
+        "building": "ACADEMIC",
+        "level": 0,
+        "x": -50.4,
+        "y": 1.8,
+        "z": 24.5,
+        "look": [
+          -1,
+          0,
+          0.15
+        ],
+        "photos": [
+          "/photos/edu/49.jpg",
+          "/photos/edu/50.jpg"
+        ]
+      },
+      {
+        "name": "Lobby",
+        "area": "Academic building, ground floor",
+        "building": "ACADEMIC",
+        "level": 0,
+        "x": -54,
+        "y": 1.8,
+        "z": 22.4,
+        "look": [
+          -1,
+          0,
+          0.1
+        ],
+        "photos": [
+          "/photos/edu/51.jpg",
+          "/photos/edu/53.jpg",
+          "/photos/edu/1.jpg",
+          "/photos/edu/57.jpg",
+          "/photos/edu/55.jpg",
+          "/photos/edu/54.jpg",
+          "/photos/edu/52.jpg"
+        ],
+        "captions": {
+          "/photos/edu/55.jpg": "Room left of the fan: EEE faculty room"
+        }
+      },
+      {
+        "name": "Computer labs",
+        "area": "Academic building, ground floor",
+        "building": "ACADEMIC",
+        "level": 0,
+        "x": -42,
+        "y": 1.8,
+        "z": 20.3,
+        "look": [
+          0,
+          0,
+          -1
+        ],
+        "photos": [
+          "/photos/edu/6.jpg",
+          "/photos/edu/7.jpg"
+        ]
+      },
+      {
+        "name": "Water area and washroom",
+        "area": "Academic building, ground floor",
+        "building": "ACADEMIC",
+        "level": 0,
+        "x": -50,
+        "y": 1.8,
+        "z": 13,
+        "look": [
+          0,
+          0,
+          1
+        ],
+        "photos": [
+          "/photos/edu/3.jpg"
+        ],
+        "captions": {
+          "/photos/edu/3.jpg": "Water area: where the person is standing. Ground-floor washroom: a little ahead, on the left"
+        }
+      },
+      {
+        "name": "Ground-floor corridors",
+        "area": "Academic building, ground floor",
+        "building": "ACADEMIC",
+        "level": 0,
+        "x": -64,
+        "y": 1.8,
+        "z": 14,
+        "look": [
+          0,
+          0,
+          1
+        ],
+        "photos": [
+          "/photos/edu/4.jpg",
+          "/photos/edu/5.jpg",
+          "/photos/edu/8.jpg",
+          "/photos/edu/11.jpg"
+        ]
+      },
+      {
+        "name": "Faculty area corridor",
+        "area": "Academic building, ground floor",
+        "building": "ACADEMIC",
+        "level": 0,
+        "x": -50,
+        "y": 1.8,
+        "z": 30,
+        "look": [
+          0,
+          0,
+          1
+        ],
+        "photos": [
+          "/photos/edu/48.jpg"
+        ],
+        "captions": {
+          "/photos/edu/48.jpg": "Room on the right: CSE faculty room"
+        }
+      },
+      {
+        "name": "First floor around the atrium",
+        "area": "Academic building, first floor",
+        "building": "ACADEMIC",
+        "level": 1,
+        "x": -57.5,
+        "y": 5.2,
+        "z": 32,
+        "look": [
+          1,
+          0,
+          -0.25
+        ],
+        "photos": [
+          "/photos/edu/56.jpg",
+          "/photos/edu/61.jpg"
+        ]
+      },
+      {
+        "name": "Prayer area",
+        "area": "Academic building, first floor",
+        "building": "ACADEMIC",
+        "level": 1,
+        "x": -53,
+        "y": 5.2,
+        "z": 32.5,
+        "look": [
+          1,
+          0,
+          -0.25
+        ],
+        "photos": [
+          "/photos/edu/60.jpg",
+          "/photos/edu/63.jpg"
+        ],
+        "captions": {
+          "/photos/edu/60.jpg": "Prayer area: on the right side",
+          "/photos/edu/63.jpg": "Prayer area: on the right side"
+        }
+      },
+      {
+        "name": "Library",
+        "area": "Academic building, first floor",
+        "building": "ACADEMIC",
+        "level": 1,
+        "x": -54.2,
+        "y": 5.2,
+        "z": 17.4,
+        "look": [
+          0,
+          0,
+          -1
+        ],
+        "photos": [
+          "/photos/edu/59.jpg"
+        ]
+      },
+      {
+        "name": "Class Room 204",
+        "area": "Academic building, first floor",
+        "building": "ACADEMIC",
+        "level": 1,
+        "x": -64,
+        "y": 5.2,
+        "z": 28,
+        "look": [
+          0.1,
+          0,
+          -1
+        ],
+        "photos": [
+          "/photos/edu/58.jpg"
+        ],
+        "captions": {
+          "/photos/edu/58.jpg": "Glass corridor: on the left, between the black fan and the chairs"
+        }
+      },
+      {
+        "name": "Glass corridor",
+        "area": "Academic building, first floor",
+        "building": "ACADEMIC",
+        "level": 1,
+        "x": -64,
+        "y": 5.2,
+        "z": 22,
+        "look": [
+          -1,
+          0,
+          0
+        ],
+        "photos": [
+          "/photos/edu/62.jpg",
+          "/photos/edu/65.jpg"
+        ],
+        "captions": {
+          "/photos/edu/62.jpg": "First floor, off the Class Room 204 corridor: on the left, between the black fan and the chairs",
+          "/photos/edu/65.jpg": "First floor, off the Class Room 204 corridor: on the left, between the black fan and the chairs"
+        }
+      },
+      {
+        "name": "First-floor corridors",
+        "area": "Academic building, first floor",
+        "building": "ACADEMIC",
+        "level": 1,
+        "x": -64,
+        "y": 5.2,
+        "z": 14,
+        "look": [
+          0,
+          0,
+          1
+        ],
+        "photos": [
+          "/photos/edu/64.jpg",
+          "/photos/edu/67.jpg",
+          "/photos/edu/66.jpg"
+        ]
+      },
+      {
+        "name": "Back stairs",
+        "area": "Academic building, first floor",
+        "building": "ACADEMIC",
+        "level": 1,
+        "x": -70,
+        "y": 5.2,
+        "z": 27,
+        "look": [
+          1,
+          0,
+          -0.3
+        ],
+        "photos": [
+          "/photos/edu/68.jpg",
+          "/photos/edu/69.jpg",
+          "/photos/edu/71.jpg"
+        ]
+      },
+      {
+        "name": "Top-floor corridor",
+        "area": "Academic building, top floor",
+        "building": "ACADEMIC",
+        "level": 2,
+        "x": -70,
+        "y": 8.6,
+        "z": 10,
+        "look": [
+          0,
+          0,
+          1
+        ],
+        "photos": [
+          "/photos/edu/70.jpg",
+          "/photos/edu/72.jpg"
+        ]
+      }
+    ]
+  },
+  "buildings": [
+    {
+      "code": "ACADEMIC",
+      "name": "Academic building",
+      "model_url": "/models/edu/academic.glb",
+      "footprint": {
+        "x": -62.8,
+        "z": 21.5,
+        "w": 60,
+        "d": 38
+      },
+      "floors": 3,
+      "rooms": [
+        {
+          "level": 1,
+          "code": "204",
+          "type": "classroom"
+        }
+      ]
+    },
+    {
+      "code": "ADMIN",
+      "name": "Admissions and offices",
+      "model_url": "/models/edu/admissions.glb",
+      "footprint": {
+        "x": -20.4,
+        "z": 30,
+        "w": 24,
+        "d": 36
+      },
+      "floors": 2
+    },
+    {
+      "code": "CAFETERIA",
+      "name": "Cafeteria",
+      "model_url": "/models/edu/cafeteria.glb",
+      "footprint": {
+        "x": -14.5,
+        "z": 5.5,
+        "w": 15,
+        "d": 19
+      },
+      "floors": 1
+    }
+  ]
+}

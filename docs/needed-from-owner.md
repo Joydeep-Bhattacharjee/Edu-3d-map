@@ -1,7 +1,7 @@
 # What we need from you
 
-The app works, but every building, room and class in it is made up. These files replace the made-up data. You can
-send them one building at a time.
+The outside of Main campus is modelled from your photos (first draft, waiting for your approval). Novus, and nearly
+all rooms and classes, are still missing.
 
 ## 1. Routines: send these first
 
@@ -12,9 +12,9 @@ send them one building at a time.
 
 ## 2. One building: so we can model it and show you
 
-Pick one building on Main or Novus. We model it, you approve it, then we do the rest.
+The academic building comes first, because the classrooms are in it.
 
-- [ ] Photos of the front, back and both sides
+- [x] Photos (received 11 December 2026)
 - [ ] A floor plan for each floor, or a hand sketch with the room numbers on it
 - [ ] Room list: room number, type (classroom, lab, seminar), number of seats
 - [ ] Length and width of the building in metres
@@ -22,7 +22,8 @@ Pick one building on Main or Novus. We model it, you approve it, then we do the 
 
 ## 3. Each campus
 
-- [ ] A top-down view (satellite screenshot or drone photo) with north marked
+- [x] Main: a top-down view (public satellite imagery)
+- [ ] Novus: photos, and a top-down view with north marked
 - [ ] How many buildings there are, and how many floors each one has
 
 ## 4. Permission from the university
@@ -38,3 +39,9 @@ Pick one building on Main or Novus. We model it, you approve it, then we do the 
 3. Which days are the weekend, and when do classes start and end? The app assumes Friday and Saturday, 08:00 to 18:00.
 4. Do all students have a university email address? Which domain?
 5. What is the deadline, and is this a course project or an official campus tool?
+6. The map cannot walk to these places, because the photos do not show the way. How do you get there from the lobby?
+   - The back stairs
+   - The second-floor corridor
+   - The top-floor corridor
+7. The glass corridor is not in the 3D model yet. Where does it start, and where does it lead?
+8. Walk through the 3D map once, from the entrance to the library. Which doors, walls or rooms are in the wrong place?

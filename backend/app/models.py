@@ -5,6 +5,7 @@ Additions to the PRD model, each for a stated rule:
 - building.code, building.footprint, room.layout: stable keys and a procedural
   low-poly fallback until Blender models exist (section 10).
 - building_department: coverage is counted over departments that use a building (4).
+- campus.site: the 3D model of the grounds around the buildings, and its labelled places (10).
 - building.is_placeholder: made-up campus data is labelled, so it never passes for real (0).
 - room.building_id: makes "mesh_name UNIQUE per building" a real constraint.
 - semester.weekend_days/opens_at/closes_at/has_master_routine, holiday: F2 and 4.
@@ -57,6 +58,7 @@ class Campus(Base):
     slug: Mapped[str] = mapped_column(String(32), unique=True)
     name: Mapped[str] = mapped_column(String(120))
     calendar: Mapped[str] = mapped_column(String(64), default="default")
+    site: Mapped[dict[str, Any] | None] = mapped_column(JSON, default=None)
 
     buildings: Mapped[list[Building]] = relationship(
         back_populates="campus", order_by="Building.code", cascade="all, delete-orphan"

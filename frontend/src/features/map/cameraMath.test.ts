@@ -2,7 +2,7 @@ import { PerspectiveCamera, Vector3 } from "three";
 import { describe, expect, test } from "vitest";
 
 import type { CameraFrame, Insets, Size } from "./cameraMath";
-import { campusFrame, fitFrame, floorFrame, focalShift, FOV_DEGREES, mapInsets } from "./cameraMath";
+import { campusFrame, fitFrame, floorFrame, focalShift, FOV_DEGREES, mapInsets, centredFrame, twistBetween } from "./cameraMath";
 import { floorY } from "./sceneMath";
 
 const FP = { x: 0, z: 0, w: 40, d: 18, rotation: 0 };
@@ -108,4 +108,23 @@ describe("panels over the map", () => {
     expect(mapInsets(DESKTOP, { hasBuilding: true, hasRoom: true }).right).toBeGreaterThan(380);
     expect(mapInsets(PHONE, { hasBuilding: false, hasRoom: false })).toMatchObject({ left: 0, right: 0 });
   });
+});
+
+test("a centred frame brings a lopsided view closer", () => {
+  const size = { width: 1200, height: 700 };
+  const none = { top: 0, right: 0, bottom: 0, left: 0 };
+  const frame = { target: [0, 0, 0] as [number, number, number], direction: [0.8, 0.5, -0.3] as [number, number, number], points: [[-90, 0, 0], [-90, 10, 40], [0, 0, 0], [0, 8, 40]] as [number, number, number][] };
+  const distanceOf = (f: typeof frame) => {
+    const { position, target } = fitFrame(f, size, none);
+    return Math.hypot(...position.map((value, i) => value - (target[i] ?? 0)));
+  };
+  const centred = centredFrame(frame, size, none);
+  expect(distanceOf(centred as typeof frame)).toBeLessThan(distanceOf(frame));
+  expect(centred.target[1]).toBeCloseTo(0);
+});
+
+test("two fingers turn the map the short way round", () => {
+  expect(twistBetween(0.2, 0.5)).toBeCloseTo(0.3);
+  expect(twistBetween(Math.PI - 0.1, -Math.PI + 0.1)).toBeCloseTo(0.2); // past the left side
+  expect(twistBetween(-Math.PI + 0.1, Math.PI - 0.1)).toBeCloseTo(-0.2);
 });

@@ -48,6 +48,13 @@ describe("layout note", () => {
     expect(layoutNote(CAMPUS, { ...ab1, floors: [] })).toBeNull();
   });
 
+  test("otherwise passes on what the campus file says about its model", () => {
+    const site = { model_url: "/models/edu/site.glb", note: "First draft.", view: null, title: null, photo: null, attribution: null, places: [], tour: [], landmarks: [] };
+    const campus = { ...CAMPUS, site, buildings: [surveyed] };
+    expect(layoutNote(campus, undefined)).toBe("First draft.");
+    expect(layoutNote(campus, surveyed)).toBe("First draft.");
+  });
+
   test("on the campus, says when buildings have no known place", () => {
     expect(layoutNote(CAMPUS, undefined)).toMatch(/positions are not known/); // AB2 has no footprint
     expect(layoutNote({ ...CAMPUS, buildings: [ab1] }, undefined)).toBeNull();

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 
 import { CAMPUS } from "../../test/fixtures";
-import { FLOOR_HEIGHT, floorY, footprintOf, layoutOf, roomPlacement, rotationRadians, toWorld } from "./sceneMath";
+import { FLOOR_HEIGHT, floorY, footprintOf, layoutOf, roomPlacement, rotationRadians, toWorld, isDrag } from "./sceneMath";
 
 const FP = { x: 0, z: 0, w: 40, d: 18, rotation: 0 };
 const ab1 = CAMPUS.buildings[0];
@@ -54,4 +54,9 @@ describe("world positions", () => {
     expect(y).toBe(0);
     expect(z).toBeCloseTo(-1);
   });
+});
+
+test("a drag across a building is not a tap on it", () => {
+  expect(isDrag({ delta: 2 })).toBe(false);
+  expect(isDrag({ delta: 40 })).toBe(true);
 });

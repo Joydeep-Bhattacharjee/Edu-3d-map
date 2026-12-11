@@ -9,10 +9,11 @@ import { renderWithProviders, stubApi } from "../../test/renderWithProviders";
 
 /** jsdom cannot draw: this stands in for the 3D scene and offers what a tap on it does. */
 vi.mock("./CampusScene", () => ({
-  default: ({ campus, onSelectBuilding, onContextLost }: { campus: typeof CAMPUS; onSelectBuilding: (b: unknown) => void; onContextLost: () => void }) => (
+  default: ({ campus, zoom, onSelectBuilding, onContextLost }: { campus: typeof CAMPUS; zoom: { id: number; direction: number }; onSelectBuilding: (b: unknown) => void; onContextLost: () => void }) => (
     <div>
       <button onClick={() => onSelectBuilding(campus.buildings[0])}>tap AB1</button>
       <button onClick={onContextLost}>lose WebGL</button>
+      <output aria-label="zoom">{`${zoom.id}:${zoom.direction}`}</output>
     </div>
   ),
 }));
@@ -51,6 +52,18 @@ describe("map page", () => {
     expect(within(panel).getByRole("heading", { name: /AB1-201/ })).toBeInTheDocument();
     await user.click(within(panel).getByRole("button", { name: "Close room details" }));
     expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+  });
+
+  test("buttons zoom in and out", async () => {
+    stubApi({ "/campuses": [CAMPUS], "/availability": AVAILABILITY, "/semesters": [SEMESTER] });
+    const user = userEvent.setup();
+    renderWithProviders(<App />);
+    await user.click(await screen.findByRole("button", { name: "Zoom in" }));
+    await user.click(screen.getByRole("button", { name: "Zoom in" }));
+    expect(screen.getByLabelText("zoom")).toHaveTextContent("2:1");
+    await user.click(screen.getByRole("button", { name: "Zoom out" }));
+    expect(screen.getByLabelText("zoom")).toHaveTextContent("3:-1");
+    expect(screen.queryByRole("button", { name: "Full screen" })).not.toBeInTheDocument(); // jsdom cannot, like an iPhone
   });
 
   test("a lost 3D context opens the list", async () => {

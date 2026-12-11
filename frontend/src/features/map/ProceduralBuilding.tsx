@@ -13,7 +13,7 @@ import { Color, Object3D } from "three";
 import type { Building, Floor, Room, RoomStatus } from "../../api/types";
 import { STATUS_META, displayState } from "../../lib/status";
 import { SELECTED_LIFT } from "./labelPlacement";
-import { FLOOR_HEIGHT, SLAB, facadeWindows, floorY, footprintOf, layoutOf, roomPlacement, rotationRadians } from "./sceneMath";
+import { FLOOR_HEIGHT, SLAB, facadeWindows, floorY, footprintOf, isDrag, layoutOf, roomPlacement, rotationRadians } from "./sceneMath";
 
 export type BuildingMode = "overview" | "focused" | "dimmed";
 
@@ -102,7 +102,7 @@ function RoomBlock({ room, floor, position, size, status, isSelected, onSelect }
 
   const handleClick = (event: ThreeEvent<MouseEvent>) => {
     event.stopPropagation();
-    onSelect(room, floor);
+    if (!isDrag(event)) onSelect(room, floor);
   };
 
   return (
@@ -138,7 +138,7 @@ export function ProceduralBuilding({ building, index, mode, statuses, floorId, r
 
   const selectBuilding = (event: ThreeEvent<MouseEvent>) => {
     event.stopPropagation();
-    onSelectBuilding(building);
+    if (!isDrag(event)) onSelectBuilding(building);
   };
 
   if (mode !== "focused" || !selected) {

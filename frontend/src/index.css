@@ -18,6 +18,7 @@
   --color-rule: #cfc8b8;
   --color-field: #857f70; /* edge of an input: 3.8:1 on its ground */
   --color-focus: #2457d6;
+  --color-brand: #8a1c3b; /* the university's maroon */
 
   --color-occupied: #c8332b;
   --color-free: #19763f;
@@ -72,6 +73,14 @@
   /* Site-hoarding stripes: this part of the campus is not real yet. */
   .hatch {
     background: repeating-linear-gradient(135deg, var(--color-ink) 0 4px, var(--color-paper-3) 4px 8px);
+  }
+
+  /* A name written on the map itself. */
+  .map-name {
+    font-weight: 700;
+    color: var(--color-ink);
+    paint-order: stroke;
+    -webkit-text-stroke: 4px rgb(255 255 255 / 0.92);
   }
 
   .btn {
