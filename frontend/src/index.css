@@ -1,0 +1,167 @@
+@import "tailwindcss";
+
+/*
+  Direction: campus wayfinding signage. Warm paper ground, ink type, a strict
+  grid, and status colours used only for status. Room codes and clock times
+  are set in a mono face, like the numbers on a door plate.
+*/
+@theme {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --color-paper: #f4f1ea;
+  --color-paper-2: #ebe6db;
+  --color-paper-3: #ddd6c7;
+  --color-ink: #16181d;
+  --color-ink-2: #464a52;
+  --color-ink-3: #5c6068;
+  --color-rule: #cfc8b8;
+  --color-field: #857f70; /* edge of an input: 3.8:1 on its ground */
+  --color-focus: #2457d6;
+
+  --color-occupied: #c8332b;
+  --color-free: #19763f;
+  --color-probably: #c98a00;
+  --color-probably-ink: #855b00; /* amber as text on paper: 5.3:1 */
+  --color-unknown: #8d9199;
+  --color-closed: #3b3f46;
+
+  --radius-plate: 6px;
+  --shadow-plate: 0 1px 0 rgb(22 24 29 / 0.06), 0 8px 24px -12px rgb(22 24 29 / 0.28);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "tnum" 1;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .plate {
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    border-radius: var(--radius-plate);
+    box-shadow: var(--shadow-plate);
+  }
+
+  /* Site-hoarding stripes: this part of the campus is not real yet. */
+  .hatch {
+    background: repeating-linear-gradient(135deg, var(--color-ink) 0 4px, var(--color-paper-3) 4px 8px);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0 1rem;
+    border-radius: var(--radius-plate);
+    font-weight: 600;
+    font-size: 0.875rem;
+    transition:
+      background-color 150ms var(--ease-out-expo),
+      transform 150ms var(--ease-out-expo);
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-ink {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .btn-ink:hover:not(:disabled) {
+    background: #2b2e35;
+  }
+  input[type="file"]::file-selector-button {
+    margin-right: 0.75rem;
+    border: 1px solid var(--color-ink);
+    border-radius: 4px;
+    padding: 0.375rem 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-line {
+    border: 1px solid var(--color-ink);
+    color: var(--color-ink);
+  }
+  .btn-line:hover:not(:disabled) {
+    background: var(--color-paper-2);
+  }
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--color-paper-2);
+  }
+
+  .field {
+    width: 100%;
+    min-height: 2.5rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--color-field);
+    border-radius: var(--radius-plate);
+    background: #fbfaf6;
+    font-size: 0.9375rem;
+  }
+  .field:focus {
+    border-color: var(--color-ink);
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--color-ink-3);
+  }
+
+  .data-table thead th {
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.75rem;
+    color: var(--color-ink-2);
+    padding: 0.5rem 0.75rem;
+    border-bottom: 2px solid var(--color-ink);
+    white-space: nowrap;
+  }
+  /* Row headers in the body read as data, not as column headings. */
+  .data-table tbody th,
+  .data-table td {
+    padding: 0.625rem 0.75rem;
+    border-bottom: 1px solid var(--color-rule);
+    vertical-align: middle;
+    text-align: left;
+  }
+  .data-table tbody th {
+    font-size: 0.9375rem;
+    color: var(--color-ink);
+    white-space: nowrap;
+  }
+}
