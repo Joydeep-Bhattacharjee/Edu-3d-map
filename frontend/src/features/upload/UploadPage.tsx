@@ -9,7 +9,7 @@ import { useCreateUpload, useManualUpload, useMyUploads, useSemesters } from "..
 import { useSession } from "../../auth/session";
 import { UPLOAD_STATUS_TEXT, UPLOAD_STATUS_TONE, formatStamp, sectionLabel } from "./uploadLabels";
 
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_BYTES = 4 * 1024 * 1024; // the API's limit, under Vercel's 4.5 MB request limit
 
 /** "My routine" links here with the section already known. */
 function sectionFromLink(params: URLSearchParams): SectionInput {
@@ -20,7 +20,7 @@ function sectionFromLink(params: URLSearchParams): SectionInput {
 function checkFile(file: File): string | null {
   const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
   if (!isPdf) return "Choose a PDF file.";
-  if (file.size > MAX_BYTES) return "That PDF is over 5 MB. Export a smaller copy or enter the rows manually.";
+  if (file.size > MAX_BYTES) return "That PDF is over 4 MB. Export a smaller copy or enter the rows manually.";
   return null;
 }
 
@@ -186,7 +186,7 @@ export default function UploadPage() {
               <path d="M12 16V4m0 0-4 4m4-4 4 4M5 15v4h14v-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
             <span className="font-semibold">{file ? file.name : "Drop the routine PDF here, or tap to choose"}</span>
-            <span className="text-xs text-ink-3">PDF with selectable text, up to 5 MB and 10 pages</span>
+            <span className="text-xs text-ink-3">PDF with selectable text, up to 4 MB and 10 pages</span>
             <input
               id="routine-file"
               type="file"

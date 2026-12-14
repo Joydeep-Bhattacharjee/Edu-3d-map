@@ -252,7 +252,7 @@ def seed_database(settings: Settings, *, reset: bool) -> None:
     if settings.auth_mode != "dev":
         # Real students must never see made-up rooms, and --reset would drop the real ones.
         raise SystemExit("Placeholder data is for development only. Set CT_AUTH_MODE=dev to seed it.")
-    engine = make_engine(settings.database_url)
+    engine = make_engine(settings.database_url, pool=settings.database_pool)
     try:
         if reset:
             Base.metadata.drop_all(engine)

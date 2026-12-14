@@ -35,7 +35,8 @@ def run_migrations_online() -> None:
     if connection is not None:
         _migrate(connection)
         return
-    engine = make_engine(get_settings().database_url)
+    settings = get_settings()
+    engine = make_engine(settings.database_url, pool=settings.database_pool)
     try:
         with engine.connect() as new_connection:
             _migrate(new_connection)

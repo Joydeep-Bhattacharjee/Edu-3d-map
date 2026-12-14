@@ -86,8 +86,8 @@ describe("sharing a routine", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Choose a PDF first");
     await user.upload(fileInput(), pdf(10, "routine.png", "image/png"));
     expect(screen.getByRole("alert")).toHaveTextContent("Choose a PDF file.");
-    await user.upload(fileInput(), pdf(5 * 1024 * 1024 + 1));
-    expect(screen.getByRole("alert")).toHaveTextContent("over 5 MB");
+    await user.upload(fileInput(), pdf(4 * 1024 * 1024 + 1));
+    expect(screen.getByRole("alert")).toHaveTextContent("over 4 MB");
     expect(sent(fetchMock, "POST")).toBeNull();
   });
 

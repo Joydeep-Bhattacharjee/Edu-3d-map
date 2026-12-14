@@ -17,6 +17,10 @@ BACKEND_ROOT = Path(__file__).resolve().parent.parent
 VAR_DIR = BACKEND_ROOT / "var"
 
 CsvList = Annotated[list[str], NoDecode]
+# "app": the API keeps its own connection pool (a long-running server, or Supabase's session pooler).
+# "transaction": behind Supabase's transaction pooler (port 6543), e.g. on Vercel, where many short-lived
+# copies of the API run: one fresh connection each time, and no prepared statements.
+DatabasePool = Literal["app", "transaction"]
 
 
 class Settings(BaseSettings):
@@ -25,6 +29,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="CT_", env_file=".env", extra="ignore")
 
     database_url: str = f"sqlite:///{(VAR_DIR / 'campus_twin.db').as_posix()}"
+    database_pool: DatabasePool = "app"
     timezone: str = "Asia/Dhaka"
     cors_origins: CsvList = ["http://localhost:5173", "http://127.0.0.1:5173"]
 
@@ -49,7 +54,7 @@ class Settings(BaseSettings):
 
     # Uploads (PRD F3)
     upload_dir: Path = VAR_DIR / "uploads"
-    max_upload_bytes: int = Field(5 * 1024 * 1024, gt=0)
+    max_upload_bytes: int = Field(4 * 1024 * 1024, gt=0)  # under Vercel's 4.5 MB request limit
     max_pdf_pages: int = Field(10, gt=0)
     raw_pdf_retention_days: int = Field(14, gt=0)
     # How often the API deletes expired raw PDFs, starting at startup. 0 turns it off

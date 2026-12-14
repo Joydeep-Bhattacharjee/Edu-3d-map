@@ -112,7 +112,7 @@ def main() -> None:
     args = parser.parse_args()
     spec = CampusSpec.model_validate_json(args.file.read_text(encoding="utf-8"))
     settings = get_settings()
-    engine = make_engine(settings.database_url)
+    engine = make_engine(settings.database_url, pool=settings.database_pool)
     if settings.auth_mode == "dev":
         Base.metadata.create_all(engine)  # production is migrated with Alembic
     with make_session_factory(engine)() as db:

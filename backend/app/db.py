@@ -10,7 +10,9 @@ from alembic.script import ScriptDirectory
 from sqlalchemy import Engine, MetaData, create_engine, event
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
-from sqlalchemy.pool import StaticPool
+from sqlalchemy.pool import NullPool, StaticPool
+
+from app.config import DatabasePool
 
 BACKEND_ROOT = Path(__file__).resolve().parent.parent
 
@@ -53,8 +55,13 @@ def assert_schema_current(engine: Engine) -> None:
         )
 
 
-def make_engine(url: str) -> Engine:
+def make_engine(url: str, *, pool: DatabasePool = "app") -> Engine:
+    """pool="transaction" is for PostgreSQL behind a transaction-mode pooler (see DatabasePool)."""
     if not url.startswith("sqlite"):
+        if pool == "transaction":
+            # The pooler keeps the connections; the next transaction may run on another server
+            # connection, where a statement prepared on this one does not exist.
+            return create_engine(url, poolclass=NullPool, connect_args={"prepare_threshold": None})
         return create_engine(url, pool_pre_ping=True)
 
     database = make_url(url).database

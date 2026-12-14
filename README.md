@@ -89,6 +89,32 @@ For production:
    no per-IP limit of its own. The parser's memory cap needs Linux or macOS; on Windows only its time limit
    applies. Raw PDFs are deleted once reviewed, and after 14 days at the latest.
 
+### Deploy on Vercel
+
+[vercel.json](vercel.json) deploys both apps as one Vercel project with two services: `frontend` (the Vite
+build, public on every path) and `backend` (the API, public on `/api/*`, started from
+[backend/vercel_app.py](backend/vercel_app.py)). The browser calls the API on the same domain, so there is no
+CORS and `VITE_API_URL` stays unset. Neither service calls the other from server code, so there are no bindings.
+
+Set these in the Vercel project's Environment Variables (Production), never in a file in git:
+
+| Variable | Value |
+| --- | --- |
+| `CT_DATABASE_URL` | Supabase **transaction** pooler URL, `postgresql+psycopg://…pooler.supabase.com:6543/postgres` |
+| `CT_DATABASE_POOL` | `transaction` (one fresh connection each time, no prepared statements) |
+| `CT_AUTH_MODE` | `supabase` |
+| `CT_SUPABASE_JWKS_URL`, `CT_JWT_ISSUER` | `https://<project-ref>.supabase.co/auth/v1/.well-known/jwks.json` and `…/auth/v1` |
+| `CT_ALLOWED_EMAIL_DOMAINS`, `CT_ADMIN_EMAILS` | as in production above |
+| `CT_UPLOAD_DIR` | `/tmp/campus-twin-uploads` (the only writable folder) |
+| `CT_RAW_PDF_PURGE_INTERVAL_SECONDS` | `0` (functions do not run a background loop) |
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | read when the frontend is built |
+
+In Supabase Auth → URL Configuration, add the Vercel domain to the Site URL and Redirect URLs. Run
+`alembic upgrade head` from your machine against the same database before the first deploy and after every
+update that changes the tables. Limits to know: files in `/tmp` live only as long as one function instance, so a
+raw PDF can be gone before a moderator reviews it (its parsed rows stay in the database); check a real routine
+upload after the first deploy.
+
 ## Replacing the placeholder data
 
 | Data | Where it goes |
