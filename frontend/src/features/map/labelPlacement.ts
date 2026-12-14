@@ -6,11 +6,27 @@ import type { Building, Landmark, Room, RoomStatus, TourStop } from "../../api/t
 import type { DisplayState } from "../../lib/status";
 import { displayState } from "../../lib/status";
 import type { Vec3 } from "./sceneMath";
-import { floorY, footprintOf, layoutOf, roomPlacement, toWorld } from "./sceneMath";
+import { FLOOR_HEIGHT, floorY, footprintOf, layoutOf, roomPlacement, toWorld } from "./sceneMath";
 
 const ROOF_GAP = 2.2;
 const ROOM_LABEL_GAP = 0.5;
 export const SELECTED_LIFT = 0.35;
+
+/**
+ * A building with photo spots inside says more as the camera comes closer: from afar only its
+ * name, then its floors, then the places on them. Distances run from the camera to the building's middle.
+ */
+export type ZoomTier = "far" | "near" | "close";
+export const FLOORS_WITHIN_METRES = 90;
+export const PLACES_WITHIN_METRES = 40;
+
+/** A label shown at one tier only; all labels of a building share the same `centre`, so they switch together. */
+export type Zoom = { centre: Vec3; tier: ZoomTier };
+
+export function zoomTier(distance: number): ZoomTier {
+  if (distance <= PLACES_WITHIN_METRES) return "close";
+  return distance <= FLOORS_WITHIN_METRES ? "near" : "far";
+}
 
 export type FreeCounts = { free: number; probably: number };
 
@@ -24,6 +40,7 @@ export type BuildingLabel = {
   isPlaceholder: boolean;
   /** null until the first status answer arrives: "0 free" would be a claim. */
   counts: FreeCounts | null;
+  zoom?: Zoom;
 };
 
 export type RoomLabel = {
@@ -36,15 +53,19 @@ export type RoomLabel = {
   code: string;
   state: DisplayState;
   isSelected: boolean;
+  zoom?: Zoom;
 };
 
 /** A place with a name and nothing to open, such as the main gate. */
-export type LandmarkLabel = { kind: "landmark"; id: string; position: Vec3; name: string };
+export type LandmarkLabel = { kind: "landmark"; id: string; position: Vec3; name: string; zoom?: Zoom };
 
 /** A place with photos, which a press opens. */
-export type PhotoLabel = { kind: "photo"; id: string; position: Vec3; name: string; stop: number; photos: number };
+export type PhotoLabel = { kind: "photo"; id: string; position: Vec3; name: string; stop: number; photos: number; zoom?: Zoom };
 
-export type SceneLabel = BuildingLabel | RoomLabel | LandmarkLabel | PhotoLabel;
+/** One floor of a building, as its photo spots name it, e.g. "2nd floor". */
+export type FloorLabel = { kind: "floor"; id: string; buildingId: number; position: Vec3; name: string; zoom?: Zoom };
+
+export type SceneLabel = BuildingLabel | RoomLabel | LandmarkLabel | PhotoLabel | FloorLabel;
 
 export type LabelView = {
   buildings: readonly Building[];
@@ -90,11 +111,58 @@ function campusLabels(view: LabelView): SceneLabel[] {
   const photos = photoLabels(view).map((p) => ({ ...p, position: landmarks.find((l) => l.name === p.name)?.position ?? p.position }));
   const taken = new Set(photos.map((p) => p.name));
   const withoutRooms = new Set(view.buildings.filter((b) => b.floors.every((f) => f.rooms.length === 0)).map((b) => b.id));
+  const buildings = buildingLabels(view).filter((b) => !(taken.has(b.name) && withoutRooms.has(b.buildingId)));
+  // A building named by a photo spot instead keeps that spot at every distance: from afar it is the building's name.
+  const centres = zoomCentres(view, new Set(buildings.map((b) => b.code)));
+  const tour = view.tour ?? [];
+  const at = (centre: Vec3 | undefined, tier: ZoomTier) => (centre ? { zoom: { centre, tier } } : {});
   return [
-    ...photos,
+    ...photos.map((p) => ({ ...p, ...at(centres.get(tour[p.stop]?.building ?? ""), "close") })),
     ...landmarks.filter((l) => !taken.has(l.name)),
-    ...buildingLabels(view).filter((b) => !(taken.has(b.name) && withoutRooms.has(b.buildingId))),
+    ...buildings.map((b) => ({ ...b, ...at(centres.get(b.code), "far") })),
+    ...view.buildings.flatMap((b, index) => {
+      const centre = centres.get(b.code);
+      return centre ? floorLabels(view, b, index, { centre, tier: "near" }) : [];
+    }),
   ];
+}
+
+/** The middle of each labelled building with photo spots inside, by code: the camera's distance to it picks the tier. */
+function zoomCentres({ buildings, tour = [] }: LabelView, labelled: ReadonlySet<string>): Map<string, Vec3> {
+  return new Map(
+    buildings.flatMap((building, index): [string, Vec3][] => {
+      if (!labelled.has(building.code) || !tour.some((stop) => stop.building === building.code)) return [];
+      const fp = footprintOf(building, index);
+      return [[building.code, toWorld(fp, [0, (fp.base ?? 0) + floorY(building.floors.length) / 2, 0])]];
+    }),
+  );
+}
+
+/** "Novus, 1st floor (ground)" → "1st floor". Null when the area names no floor: a floor is never named by guess. */
+function floorName(area: string): string | null {
+  const comma = area.indexOf(",");
+  const name = comma < 0 ? "" : area.slice(comma + 1).replace(/\s*\(.*\)\s*$/, "").trim();
+  return name ? name.charAt(0).toUpperCase() + name.slice(1) : null;
+}
+
+/** One label per floor that a photo spot names, halfway up that floor, in the middle of the building. */
+function floorLabels({ tour = [] }: LabelView, building: Building, index: number, zoom: Zoom): FloorLabel[] {
+  const fp = footprintOf(building, index);
+  const names = new Map<number, string>();
+  for (const stop of tour) {
+    const name = stop.building === building.code ? floorName(stop.area) : null;
+    if (name && !names.has(stop.level)) names.set(stop.level, name);
+  }
+  return [...names]
+    .sort(([a], [b]) => a - b)
+    .map(([level, name]) => ({
+      kind: "floor",
+      id: `f${building.id}-${level}`,
+      buildingId: building.id,
+      position: toWorld(fp, [0, (fp.base ?? 0) + floorY(level) + FLOOR_HEIGHT / 2, 0]),
+      name,
+      zoom,
+    }));
 }
 
 /** Room labels need a known position: the generated layout, or an explicit one for modelled buildings. */
@@ -145,7 +213,7 @@ export function sceneLabels(view: LabelView): SceneLabel[] {
   return building ? [...photoLabels(view), ...roomLabels(view, building, index)] : buildingLabels(view);
 }
 
-const RANK: Record<SceneLabel["kind"], number> = { room: 0, building: 0, photo: 1, landmark: 2 };
+const RANK: Record<SceneLabel["kind"], number> = { room: 0, building: 0, floor: 1, photo: 1, landmark: 2 };
 
 /** Which labels get their space on the screen first. */
 export function byImportance(labels: readonly SceneLabel[]): SceneLabel[] {

@@ -5,7 +5,7 @@ import { Vector3 } from "three";
 import { StatusIcon } from "../../components/StatusBadge";
 import { STATUS_META } from "../../lib/status";
 import type { LabelBox, RoomLabel, SceneLabel } from "./labelPlacement";
-import { byImportance, uncrowded } from "./labelPlacement";
+import { byImportance, uncrowded, zoomTier } from "./labelPlacement";
 
 /** Shared between the canvas (which moves labels) and the DOM layer (which owns them). */
 export type LabelElements = Map<string, HTMLElement>;
@@ -16,6 +16,7 @@ const EDGE = 1.15; // a little past the screen edge before a label hides
 export function LabelProjector({ labels, elements }: { labels: readonly SceneLabel[]; elements: LabelElements }) {
   const invalidate = useThree((s) => s.invalidate);
   const point = useMemo(() => new Vector3(), []);
+  const centre = useMemo(() => new Vector3(), []);
   const ordered = useMemo(() => byImportance(labels), [labels]);
 
   useEffect(() => {
@@ -26,6 +27,8 @@ export function LabelProjector({ labels, elements }: { labels: readonly SceneLab
     // Measure all, then move all: turn by turn, each measurement would make the browser restyle the page.
     const inView = ordered.flatMap((label): LabelBox[] => {
       const element = elements.get(label.id);
+      // A building's name from afar, its floors nearer, its places up close.
+      if (label.zoom && zoomTier(camera.position.distanceTo(centre.set(...label.zoom.centre))) !== label.zoom.tier) return [];
       point.set(...label.position).project(camera);
       if (!element || point.z >= 1 || Math.abs(point.x) >= EDGE || Math.abs(point.y) >= EDGE) return [];
       const [x, y] = [((point.x + 1) / 2) * size.width, ((1 - point.y) / 2) * size.height];
@@ -101,7 +104,7 @@ export function LabelLayer({ labels, elements, onBuilding, onRoom, onPhoto }: La
             </button>
           );
         }
-        if (label.kind === "landmark") {
+        if (label.kind === "landmark" || label.kind === "floor") {
           return (
             <span
               key={label.id}

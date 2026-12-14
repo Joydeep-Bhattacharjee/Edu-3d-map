@@ -3,7 +3,16 @@ import { describe, expect, test } from "vitest";
 import { statusMap } from "../../lib/rooms";
 import { CAMPUS, STATUSES } from "../../test/fixtures";
 import type { LabelBox } from "./labelPlacement";
-import { SELECTED_LIFT, byImportance,freeRoomsIn, sceneLabels, uncrowded } from "./labelPlacement";
+import {
+  FLOORS_WITHIN_METRES,
+  PLACES_WITHIN_METRES,
+  SELECTED_LIFT,
+  byImportance,
+  freeRoomsIn,
+  sceneLabels,
+  uncrowded,
+  zoomTier,
+} from "./labelPlacement";
 import { floorY } from "./sceneMath";
 
 const statuses = statusMap(STATUSES);
@@ -113,5 +122,60 @@ describe("scene labels", () => {
     };
     const labels = sceneLabels({ ...base, buildings: [modelled], buildingId: 10 });
     expect(labels.map((l) => l.id)).toEqual(["r1"]);
+  });
+});
+
+describe("zooming into a building with photo spots inside", () => {
+  const spot = { x: 1, y: 2, z: 3, look: [1, 0, 0] as [number, number, number], photos: ["/photos/1.jpg"] };
+  const tour = [
+    { ...spot, name: "Lobby", area: "AB1, 1st floor (ground)", building: "AB1", level: 0 },
+    { ...spot, name: "Hall", area: "AB1, 2nd floor", building: "AB1", level: 1 },
+    { ...spot, name: "Library", area: "AB1, 2nd floor", building: "AB1", level: 1 },
+    { ...spot, name: "Gate", area: "Outside", building: null, level: 0 },
+  ];
+  const labels = sceneLabels({ ...base, tour });
+  const named = (name: string) => labels.find((l) => ("name" in l && l.name === name) || ("code" in l && l.code === name));
+
+  test("far away shows the building's name, nearer one label per floor, closest its places", () => {
+    expect(named("AB1")?.zoom?.tier).toBe("far");
+    const floors = labels.flatMap((l) => (l.kind === "floor" ? [`${l.name} ${l.zoom?.tier}`] : []));
+    expect(floors).toEqual(["1st floor near", "2nd floor near"]);
+    expect(["Lobby", "Hall", "Library"].map((name) => named(name)?.zoom?.tier)).toEqual(["close", "close", "close"]);
+  });
+
+  test("all labels of a building switch together, by the camera's distance to its middle", () => {
+    const centres = labels.flatMap((l) => (l.zoom ? [l.zoom.centre.join()] : []));
+    expect(new Set(centres).size).toBe(1);
+  });
+
+  test("a building named by a photo spot of its name keeps that name at every distance", () => {
+    const [ab1] = CAMPUS.buildings;
+    if (!ab1) throw new Error("fixture");
+    const cafeteria = { ...ab1, name: "Cafeteria", floors: [] };
+    const named = sceneLabels({ ...base, buildings: [cafeteria], tour: [{ ...spot, name: "Cafeteria", area: "Cafeteria", building: "AB1", level: 0 }] });
+    expect(named.map((l) => `${l.kind} ${"name" in l ? l.name : ""} ${l.zoom?.tier ?? "always"}`)).toEqual(["photo Cafeteria always"]);
+  });
+
+  test("places outside, and buildings without photo spots inside, show at every distance", () => {
+    expect(named("Gate")?.zoom).toBeUndefined();
+    expect(named("AB2")?.zoom).toBeUndefined();
+  });
+
+  test("a floor gets a label only when its photo spots name it", () => {
+    const unnamed = sceneLabels({ ...base, tour: [{ ...spot, name: "Lobby", area: "AB1", building: "AB1", level: 0 }] });
+    expect(unnamed.filter((l) => l.kind === "floor")).toEqual([]);
+    const plain = sceneLabels({ ...base, tour: [{ ...spot, name: "Lobby", area: "AB1, ground floor", building: "AB1", level: 0 }] });
+    expect(plain.flatMap((l) => (l.kind === "floor" ? [l.name] : []))).toEqual(["Ground floor"]);
+  });
+
+  test("inside an open building, its photo spots show at every distance", () => {
+    const inside = sceneLabels({ ...base, tour, buildingId: 10, floorId: 101 });
+    expect(inside.filter((l) => l.kind === "photo").map((l) => l.zoom)).toEqual([undefined, undefined]);
+  });
+
+  test("distance to the building decides what its labels show", () => {
+    expect(zoomTier(FLOORS_WITHIN_METRES + 1)).toBe("far");
+    expect(zoomTier(FLOORS_WITHIN_METRES)).toBe("near");
+    expect(zoomTier(PLACES_WITHIN_METRES)).toBe("close");
   });
 });
