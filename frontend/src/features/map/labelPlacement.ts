@@ -75,7 +75,7 @@ function buildingLabels({ buildings, statuses }: LabelView): BuildingLabel[] {
     kind: "building",
     id: `b${building.id}`,
     buildingId: building.id,
-    position: toWorld(footprintOf(building, index), [0, floorY(building.floors.length) + ROOF_GAP, 0]),
+    position: toWorld(footprintOf(building, index), [0, floorY(building.floors.length) + (building.footprint?.base ?? 0) + ROOF_GAP, 0]),
     code: building.code,
     name: building.name,
     isPlaceholder: building.is_placeholder,

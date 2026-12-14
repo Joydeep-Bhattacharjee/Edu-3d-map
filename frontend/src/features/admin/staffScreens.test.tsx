@@ -223,8 +223,10 @@ describe("semesters", () => {
 });
 
 describe("campus data", () => {
-  test("changes a building without losing its place on the map", async () => {
-    const fetchMock = stubApi({ "/campuses": [CAMPUS], "/admin/buildings/10": CAMPUS.buildings[0] });
+  test("changes a building without losing its place on the map, raised ground floor included", async () => {
+    const [first, ...others] = CAMPUS.buildings;
+    const raised = { ...first, footprint: { x: -28, z: 0, w: 40, d: 18, rotation: 0, base: 5 } };
+    const fetchMock = stubApi({ "/campuses": [{ ...CAMPUS, buildings: [raised, ...others] }], "/admin/buildings/10": raised });
     const user = userEvent.setup();
     renderWithProviders(<CampusTab />);
     await user.click(await screen.findByRole("button", { name: "Edit Academic Building 1" }));
@@ -233,7 +235,7 @@ describe("campus data", () => {
     await user.click(screen.getByRole("button", { name: "Save building" }));
     expect(sent(fetchMock, "PATCH")).toEqual({
       path: "/admin/buildings/10",
-      body: { name: "Academic Building 1", departments: ["CSE", "EEE"], floors: 2, footprint: { x: -28, z: 0, w: 40, d: 18, rotation: 0 }, model_url: null },
+      body: { name: "Academic Building 1", departments: ["CSE", "EEE"], floors: 2, footprint: { x: -28, z: 0, w: 40, d: 18, rotation: 0, base: 5 }, model_url: null },
     });
   });
 

@@ -2,7 +2,7 @@
  * Building blocks for the low-poly campus models (PRD 10).
  * Places are in campus metres: [east, north, height]. glTF gets x = east, y = up, z = south.
  */
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 
 import * as THREE from "three";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
@@ -18,8 +18,21 @@ const PALETTE = {
   vine: "#94b455", trunk: "#6f4d34", gold: "#c9992b", yellow: "#efb52c", pink: "#d63a66", red: "#cf372f", blue: "#2f7dc2",
   land: "#ebe6da", street: "#fbfaf6", block: "#ddd7ca", water: "#a5d0e8",
   green: "#3f9a50", solar: "#1c2836", screen: "#2a3136", book: "#8c5a3a",
+  weathered: "#cfccc3", stain: "#9d998f", louvre: "#dddcd6",
+  // The way into Novus: owner's pics 2-12 and 164.
+  tin: "#8d969b", tinBlue: "#3d6e9e", rust: "#8e3f2f", stainless: "#c3c7cb", terracotta: "#b8562f", marigold: "#f08a1c", marigoldYellow: "#f2c21b",
+  lavender: "#b39ddb", skyBlue: "#3d9be0", orange: "#f0812a", neon: "#ffb21a", slate: "#6e7377",
+  // Inside Novus: pics 30-36.
+  maroon: "#5b3330", mustard: "#d6c272", navy: "#24364f", frosted: "#b4d9d6", smoked: "#8ea59f",
+  planks: "#a09b93", octagon: "#e6dcc3", mural: "#5d93cf", marble: "#e9e1d2",
   glass: { color: "#8fbccb", opacity: 0.42 }, glassDark: { color: "#3c5661", opacity: 0.85 }, canopy: { color: "#bfe0ec", opacity: 0.35 },
 };
+
+/**
+ * The materials src/features/map/surfaces.ts covers with a texture. Only these keep texture coordinates: the rest
+ * are plain colours, and leaving theirs out keeps the campus within its download size.
+ */
+const TEXTURED = new Set(JSON.parse(readFileSync(new URL("./textured.json", import.meta.url), "utf8")));
 
 const materials = new Map();
 function material(name) {
@@ -93,8 +106,9 @@ export class Part {
   }
 
   /** A flat shape seen from above, pulled up from h0 to h1. */
-  prism(name, corners, [h0, h1]) {
+  prism(name, corners, [h0, h1], holes = []) {
     const shape = new THREE.Shape(corners.map(([e, n]) => new THREE.Vector2(e, n)));
+    shape.holes = holes.map((hole) => new THREE.Path(hole.map(([e, n]) => new THREE.Vector2(e, n))));
     this.add(name, new THREE.ExtrudeGeometry(shape, { depth: h1 - h0, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, h0, 0));
   }
 
@@ -191,11 +205,32 @@ export class Part {
     }
   }
 
+  /**
+   * A flight of steps from `from` to `to` ([east, north, height]) on a sloping soffit `thickness` thick, so a flight
+   * can run under another: one piece, so it stays light.
+   */
+  flight(name, from, to, width, count, thickness = 0.25) {
+    const run = length2d(from, to);
+    const profile = [[0, from[2] - thickness]];
+    for (let i = 0; i < count; i += 1) {
+      const h = from[2] + ((to[2] - from[2]) * (i + 1)) / count;
+      profile.push([(run * i) / count, h], [(run * (i + 1)) / count, h]);
+    }
+    profile.push([run, to[2] - thickness]);
+    const shape = new THREE.Shape(profile.map(([s, h]) => new THREE.Vector2(s, h)));
+    const solid = new THREE.ExtrudeGeometry(shape, { depth: width, bevelEnabled: false }).translate(0, 0, -width / 2);
+    const along = new THREE.Vector3(to[0] - from[0], 0, -(to[1] - from[1])).normalize();
+    const side = new THREE.Vector3().crossVectors(along, UP);
+    this.add(name, solid.applyMatrix4(new THREE.Matrix4().makeBasis(along, UP, side).setPosition(from[0], 0, -from[1])));
+  }
+
   group() {
     const group = new THREE.Group();
     group.name = this.name;
     for (const [name, pieces] of this.pieces) {
-      const mesh = new THREE.Mesh(mergeVertices(mergeGeometries(pieces)), material(name));
+      const merged = mergeGeometries(pieces);
+      if (!TEXTURED.has(name)) merged.deleteAttribute("uv");
+      const mesh = new THREE.Mesh(mergeVertices(merged), material(name));
       mesh.name = `${this.name}_${name}`;
       group.add(mesh);
     }

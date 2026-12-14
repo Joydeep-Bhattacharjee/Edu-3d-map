@@ -96,6 +96,54 @@
         "category": "Facilities",
         "building": "ACADEMIC",
         "level": 1
+      },
+      {
+        "name": "Novus lobby",
+        "category": "Novus",
+        "building": "NOVUS",
+        "level": 0
+      },
+      {
+        "name": "Novus 2nd-floor hall",
+        "category": "Novus",
+        "building": "NOVUS",
+        "level": 1
+      },
+      {
+        "name": "Novus help desk and offices",
+        "category": "Novus",
+        "building": "NOVUS",
+        "level": 2
+      },
+      {
+        "name": "Female Common Room and SoSET faculty",
+        "category": "Novus",
+        "building": "NOVUS",
+        "level": 3
+      },
+      {
+        "name": "Classroom-502 and prayer room",
+        "category": "Novus",
+        "building": "NOVUS",
+        "level": 4
+      },
+      {
+        "name": "Classroom-601 and 602",
+        "category": "Novus",
+        "building": "NOVUS",
+        "level": 5
+      },
+      {
+        "name": "Classroom 703 and red-sofa lounge",
+        "category": "Novus",
+        "building": "NOVUS",
+        "level": 6
+      },
+      {
+        "name": "Novus Library",
+        "category": "Novus",
+        "building": "NOVUS",
+        "level": 7
       }
     ],
     "view": [
@@ -672,6 +720,255 @@
           "/photos/edu/70.jpg",
           "/photos/edu/72.jpg"
         ]
+      },
+      {
+        "name": "Way to Novus",
+        "area": "Outside, from the main ramp up to the Novus ID entrance",
+        "building": null,
+        "level": 0,
+        "x": 8.9,
+        "y": 2.45,
+        "z": -2.55,
+        "look": [
+          0.98,
+          0.12,
+          0.21
+        ],
+        "photos": [
+          "/photos/edu/novus/164.jpg",
+          "/photos/edu/novus/8.jpg",
+          "/photos/edu/novus/9.jpg",
+          "/photos/edu/novus/10.jpg",
+          "/photos/edu/novus/11.jpg",
+          "/photos/edu/novus/12.jpg",
+          "/photos/edu/novus/7.jpg",
+          "/photos/edu/novus/4.jpg",
+          "/photos/edu/novus/5.jpg",
+          "/photos/edu/novus/6.jpg",
+          "/photos/edu/novus/2.jpg",
+          "/photos/edu/novus/3.jpg"
+        ],
+        "captions": {
+          "/photos/edu/novus/6.jpg": "Novus is the tall white tower"
+        }
+      },
+      {
+        "name": "Novus lobby",
+        "area": "Novus, 1st floor (ground)",
+        "building": "NOVUS",
+        "level": 0,
+        "x": 30.5,
+        "y": 6.8,
+        "z": -32.0,
+        "look": [
+          0,
+          0,
+          1
+        ],
+        "photos": [
+          "/photos/edu/novus/13.jpg",
+          "/photos/edu/novus/14.jpg",
+          "/photos/edu/novus/15.jpg",
+          "/photos/edu/novus/16.jpg",
+          "/photos/edu/novus/17.jpg",
+          "/photos/edu/novus/18.jpg"
+        ]
+      },
+      {
+        "name": "Novus 2nd-floor hall",
+        "area": "Novus, 2nd floor",
+        "building": "NOVUS",
+        "level": 1,
+        "x": 32.66,
+        "y": 10.2,
+        "z": -29.92,
+        "look": [
+          0.21,
+          0,
+          -0.98
+        ],
+        "photos": [
+          "/photos/edu/novus/32.jpg",
+          "/photos/edu/novus/35.jpg",
+          "/photos/edu/novus/36.jpg",
+          "/photos/edu/novus/30.jpg",
+          "/photos/edu/novus/31.jpg"
+        ],
+        "captions": {
+          "/photos/edu/novus/30.jpg": "Stairs",
+          "/photos/edu/novus/31.jpg": "Stairs"
+        }
+      },
+      {
+        "name": "Novus help desk and offices",
+        "area": "Novus, 3rd floor",
+        "building": "NOVUS",
+        "level": 2,
+        "x": 32.44,
+        "y": 13.6,
+        "z": -29.87,
+        "look": [
+          0.21,
+          0,
+          -0.98
+        ],
+        "photos": [
+          "/photos/edu/novus/25.jpg",
+          "/photos/edu/novus/26.jpg",
+          "/photos/edu/novus/27.jpg",
+          "/photos/edu/novus/28.jpg",
+          "/photos/edu/novus/29.jpg"
+        ]
+      },
+      {
+        "name": "Female Common Room and SoSET faculty",
+        "area": "Novus, 4th floor",
+        "building": "NOVUS",
+        "level": 3,
+        "x": 32.44,
+        "y": 17.0,
+        "z": -29.87,
+        "look": [
+          0.21,
+          0,
+          -0.98
+        ],
+        "photos": [
+          "/photos/edu/novus/61.jpg",
+          "/photos/edu/novus/57.jpg",
+          "/photos/edu/novus/52.jpg",
+          "/photos/edu/novus/53.jpg",
+          "/photos/edu/novus/54.jpg",
+          "/photos/edu/novus/55.jpg",
+          "/photos/edu/novus/58.jpg",
+          "/photos/edu/novus/59.jpg",
+          "/photos/edu/novus/60.jpg",
+          "/photos/edu/novus/62.jpg"
+        ],
+        "captions": {
+          "/photos/edu/novus/61.jpg": "Female Common Room",
+          "/photos/edu/novus/57.jpg": "Faculty Area, SoSET"
+        }
+      },
+      {
+        "name": "Classroom-502 and prayer room",
+        "area": "Novus, 5th floor",
+        "building": "NOVUS",
+        "level": 4,
+        "x": 32.44,
+        "y": 20.4,
+        "z": -29.87,
+        "look": [
+          0.21,
+          0,
+          -0.98
+        ],
+        "photos": [
+          "/photos/edu/novus/80.jpg",
+          "/photos/edu/novus/67.jpg",
+          "/photos/edu/novus/68.jpg",
+          "/photos/edu/novus/69.jpg",
+          "/photos/edu/novus/70.jpg",
+          "/photos/edu/novus/71.jpg",
+          "/photos/edu/novus/77.jpg",
+          "/photos/edu/novus/79.jpg",
+          "/photos/edu/novus/81.jpg",
+          "/photos/edu/novus/82.jpg",
+          "/photos/edu/novus/78.jpg"
+        ],
+        "captions": {
+          "/photos/edu/novus/80.jpg": "Novus Classroom-502",
+          "/photos/edu/novus/77.jpg": "By the male washroom",
+          "/photos/edu/novus/78.jpg": "Stairs up to the 6th floor"
+        }
+      },
+      {
+        "name": "Classroom-601 and 602",
+        "area": "Novus, 6th floor",
+        "building": "NOVUS",
+        "level": 5,
+        "x": 32.44,
+        "y": 23.8,
+        "z": -29.87,
+        "look": [
+          0.21,
+          0,
+          -0.98
+        ],
+        "photos": [
+          "/photos/edu/novus/93.jpg",
+          "/photos/edu/novus/94.jpg",
+          "/photos/edu/novus/90.jpg",
+          "/photos/edu/novus/91.jpg",
+          "/photos/edu/novus/92.jpg",
+          "/photos/edu/novus/95.jpg",
+          "/photos/edu/novus/96.jpg",
+          "/photos/edu/novus/76.jpg"
+        ],
+        "captions": {
+          "/photos/edu/novus/94.jpg": "Classroom-602",
+          "/photos/edu/novus/95.jpg": "Water station"
+        }
+      },
+      {
+        "name": "Classroom 703 and red-sofa lounge",
+        "area": "Novus, 7th floor",
+        "building": "NOVUS",
+        "level": 6,
+        "x": 30.5,
+        "y": 27.2,
+        "z": -32.0,
+        "look": [
+          0,
+          0,
+          1
+        ],
+        "photos": [
+          "/photos/edu/novus/104.jpg",
+          "/photos/edu/novus/106.jpg",
+          "/photos/edu/novus/117.jpg",
+          "/photos/edu/novus/105.jpg",
+          "/photos/edu/novus/107.jpg",
+          "/photos/edu/novus/109.jpg",
+          "/photos/edu/novus/110.jpg",
+          "/photos/edu/novus/111.jpg",
+          "/photos/edu/novus/112.jpg",
+          "/photos/edu/novus/113.jpg",
+          "/photos/edu/novus/151.jpg"
+        ],
+        "captions": {
+          "/photos/edu/novus/104.jpg": "Novus Classroom 703",
+          "/photos/edu/novus/113.jpg": "Stairs up from the 6th floor"
+        }
+      },
+      {
+        "name": "Novus Library",
+        "area": "Novus, 8th floor",
+        "building": "NOVUS",
+        "level": 7,
+        "x": 30.5,
+        "y": 30.6,
+        "z": -32.0,
+        "look": [
+          0,
+          0,
+          1
+        ],
+        "photos": [
+          "/photos/edu/novus/161.jpg",
+          "/photos/edu/novus/160.jpg",
+          "/photos/edu/novus/162.jpg",
+          "/photos/edu/novus/147.jpg",
+          "/photos/edu/novus/146.jpg",
+          "/photos/edu/novus/148.jpg",
+          "/photos/edu/novus/149.jpg",
+          "/photos/edu/novus/150.jpg",
+          "/photos/edu/novus/152.jpg"
+        ],
+        "captions": {
+          "/photos/edu/novus/161.jpg": "Welcome to Novus Library",
+          "/photos/edu/novus/152.jpg": "Stairs going up"
+        }
       }
     ]
   },
@@ -718,6 +1015,41 @@
         "d": 19
       },
       "floors": 1
+    },
+    {
+      "code": "NOVUS",
+      "name": "Novus",
+      "model_url": "/models/edu/novus.glb",
+      "footprint": {
+        "x": 32.5,
+        "z": -32.5,
+        "w": 25,
+        "d": 17,
+        "base": 5
+      },
+      "floors": 8,
+      "rooms": [
+        {
+          "level": 4,
+          "code": "502",
+          "type": "classroom"
+        },
+        {
+          "level": 5,
+          "code": "601",
+          "type": "classroom"
+        },
+        {
+          "level": 5,
+          "code": "602",
+          "type": "classroom"
+        },
+        {
+          "level": 6,
+          "code": "703",
+          "type": "classroom"
+        }
+      ]
     }
   ]
 }

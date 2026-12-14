@@ -18,6 +18,8 @@ export interface Footprint {
   w: number;
   d: number;
   rotation?: number;
+  /** How high the ground floor stands above the campus, in metres. */
+  base?: number;
 }
 
 export interface Room {

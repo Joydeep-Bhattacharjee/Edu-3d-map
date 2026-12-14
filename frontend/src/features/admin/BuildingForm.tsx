@@ -13,18 +13,21 @@ const PLACE_FIELDS: { key: keyof Footprint; label: string; min?: number }[] = [
   { key: "w", label: "Width (m)", min: 1 },
   { key: "d", label: "Depth (m)", min: 1 },
   { key: "rotation", label: "Turn (°)" },
+  { key: "base", label: "Raised by (m)" },
 ];
+/** Left empty, these count as 0. */
+const OPTIONAL_PLACE_FIELDS = new Set<keyof Footprint>(["rotation", "base"]);
 type PlaceDraft = Record<keyof Footprint, string>;
 
 function placeDraft(footprint: Footprint | null | undefined): PlaceDraft {
   const text = (value: number | undefined) => (value === undefined ? "" : String(value));
-  return { x: text(footprint?.x), z: text(footprint?.z), w: text(footprint?.w), d: text(footprint?.d), rotation: text(footprint?.rotation) };
+  return { x: text(footprint?.x), z: text(footprint?.z), w: text(footprint?.w), d: text(footprint?.d), rotation: text(footprint?.rotation), base: text(footprint?.base) };
 }
 
 /** All of it or none: without a place the map arranges the building itself. */
 function toFootprint(draft: PlaceDraft): Footprint | null {
   if ([draft.x, draft.z, draft.w, draft.d].every((v) => v === "")) return null;
-  return { x: Number(draft.x), z: Number(draft.z), w: Number(draft.w), d: Number(draft.d), rotation: Number(draft.rotation) };
+  return { x: Number(draft.x), z: Number(draft.z), w: Number(draft.w), d: Number(draft.d), rotation: Number(draft.rotation), base: Number(draft.base) };
 }
 
 /** "cse, eee" → ["CSE", "EEE"]. */
@@ -86,12 +89,12 @@ export function BuildingForm({ building, isBusy, error, onSubmit, onCancel }: Pr
       </div>
       <details className="text-sm">
         <summary className="cursor-pointer font-semibold">Place on the 3D map</summary>
-        <p className="mt-2 text-xs text-ink-2">Centre of the building in metres from the middle of the campus. Leave empty to let the map place it.</p>
-        <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-5">
+        <p className="mt-2 text-xs text-ink-2">Centre of the building in metres from the middle of the campus. Leave empty to let the map place it. Raised by: how far its ground floor stands above the ground.</p>
+        <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
           {PLACE_FIELDS.map(({ key, label, min }) => (
             <label key={key} className="space-y-1">
               <span className="block font-semibold">{label}</span>
-              <input type="number" step="any" min={min} className="field" required={hasPlace && key !== "rotation"} value={place[key]} onChange={(e) => setPlace((p) => ({ ...p, [key]: e.target.value }))} />
+              <input type="number" step="any" min={min} className="field" required={hasPlace && !OPTIONAL_PLACE_FIELDS.has(key)} value={place[key]} onChange={(e) => setPlace((p) => ({ ...p, [key]: e.target.value }))} />
             </label>
           ))}
         </div>

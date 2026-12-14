@@ -146,7 +146,10 @@ describe("the real campus", () => {
     "Main road and gate", "Entrance plaza", "LED wall", "Field", "Passage beside the cafeteria", "Amphitheatre", "EDU gate and SYNC", "Roof terrace",
     "Cafeteria", "Admissions and University Services", "Entrance corridor", "Dean's and Proctor's rooms", "Computer labs", "Lobby", "Main stairs",
     "Water area and washroom", "Ground-floor corridors", "Faculty area corridor", "First floor around the atrium", "Prayer area", "Library",
-    "Class Room 204", "Glass corridor", "First-floor corridors",
+    "Class Room 204", "Glass corridor", "First-floor corridors", "Way to Novus", "Novus lobby",
+    // Up the steel stairs (owner's pics 16 and 19): where they stand in the tower is a guess.
+    "Novus 2nd-floor hall", "Novus help desk and offices", "Female Common Room and SoSET faculty", "Classroom-502 and prayer room",
+    "Classroom-601 and 602", "Classroom 703 and red-sofa lounge", "Novus Library",
   ])("one can walk from the entrance to: %s", (name) => {
     expect(findRoute(grid, spot(walk.start), spot(name))).not.toBeNull();
   });

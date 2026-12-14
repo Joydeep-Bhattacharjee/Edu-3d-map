@@ -3,7 +3,7 @@ import { useTexture } from "@react-three/drei";
 import type { Material, Object3D, Texture } from "three";
 import { DoubleSide, Mesh, MeshStandardMaterial, RepeatWrapping, SRGBColorSpace, Vector2 } from "three";
 
-import { leafTexture, ribNormals, tileTexture } from "./paintedTextures";
+import { leafTexture, louvreTexture, marbleTexture, muralTexture, octagonTexture, plankTexture, ribNormals, tileTexture } from "./paintedTextures";
 import { TEXTURE_METRES } from "./textureMetres";
 
 const FILES = {
@@ -29,8 +29,17 @@ function covering(texture: Texture, metres: number, isColor = true): Texture {
   return copy;
 }
 
+/** Novus stands turned 12° from north (scripts/campus-model/novusFrame.mjs): its floors are laid along its walls. */
+const NOVUS_TURN = -Math.atan2(0.2124, 0.9771);
+
+function alongNovus(texture: Texture): Texture {
+  texture.rotation = NOVUS_TURN;
+  return texture;
+}
+
 type Look = ConstructorParameters<typeof MeshStandardMaterial>[0];
 
+/** A look with a texture needs its material named in scripts/campus-model/textured.json, or the model has no texture coordinates for it. */
 function masonry(photos: Photos): Record<string, Look> {
   const brick = covering(photos.brick, TEXTURE_METRES.brick);
   const brickNormal = covering(photos.brickNormal, TEXTURE_METRES.brick, false);
@@ -51,6 +60,11 @@ function masonry(photos: Photos): Record<string, Look> {
     tile: { map: covering(tileTexture(33, 40, 70, 6, 0), 2.6), roughness: 0.6 },
     court: { map: covering(tileTexture(12, 32, 58, 8, 0), 2.4), roughness: 0.85 },
     wood: { map: covering(photos.wood, TEXTURE_METRES.wood), roughness: 0.6 },
+    louvre: { map: covering(louvreTexture(8), 1.2), roughness: 0.6 }, // a slat every 15 cm
+    planks: { map: alongNovus(covering(plankTexture(8), 1.2)), roughness: 0.65 }, // 15 cm by 60 cm
+    octagon: { map: alongNovus(covering(octagonTexture(4), 2.4)), roughness: 0.3 }, // 60 cm tiles
+    marble: { map: alongNovus(covering(marbleTexture(4), 3.2)), roughness: 0.25 }, // 80 cm tiles
+    mural: { map: covering(muralTexture(), 2.4), roughness: 0.2, metalness: 0.1 },
   };
 }
 

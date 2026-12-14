@@ -62,7 +62,7 @@ export function campusFrame(footprints: readonly Footprint[], storeys: number, d
 
 /** One floor from above. On a portrait screen the building's long side runs up the screen. */
 export function floorFrame(fp: Footprint, level: number, isPortrait: boolean): CameraFrame {
-  const y = floorY(level);
+  const y = floorY(level) + (fp.base ?? 0);
   const [halfX, halfZ] = halfExtents(fp);
   const lengthwise = halfX > halfZ ? LENGTHWISE_X : LENGTHWISE_Z;
   return {

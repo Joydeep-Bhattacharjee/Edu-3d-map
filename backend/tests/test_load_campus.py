@@ -14,6 +14,7 @@ from app.schemas import CampusSite, TourStop
 from app.seed import seed
 
 EDU_FILE = Path(__file__).resolve().parent.parent / "data" / "edu_main.json"
+NOVUS_PHOTOS = "/photos/edu/novus/"
 
 
 def edu() -> CampusSpec:
@@ -30,7 +31,7 @@ def test_the_real_campus_takes_the_place_of_the_made_up_one(client: TestClient, 
     load_campus(db, edu())
 
     seen = campuses(client)
-    assert [b["code"] for b in seen["main"]["buildings"]] == ["ACADEMIC", "ADMIN", "CAFETERIA"]
+    assert [b["code"] for b in seen["main"]["buildings"]] == ["ACADEMIC", "ADMIN", "CAFETERIA", "NOVUS"]
     assert not any(b["is_placeholder"] for b in seen["main"]["buildings"])
     assert seen["main"]["site"]["model_url"] == "/models/edu/site.glb"
     assert seen["main"]["calendar"] == "default"  # not the made-up semester's
@@ -43,7 +44,7 @@ def test_its_rooms_are_unknown_until_a_routine_is_published(client: TestClient, 
 
     answer = client.get("/api/v1/availability", params={"campus": "main", "at": "2026-12-13T10:30:00"}).json()
 
-    assert [r["state"] for r in answer["rooms"]] == ["unknown"]
+    assert [r["state"] for r in answer["rooms"]] == ["unknown"] * 5  # 204 on Main; 502, 601, 602 and 703 in Novus
 
 
 def test_loading_again_adds_nothing_twice(client: TestClient, db: Session) -> None:
@@ -63,10 +64,20 @@ def test_the_photos_carry_the_owners_names(client: TestClient, db: Session) -> N
     photos = [photo for stop in site["tour"] for photo in stop["photos"]]
     captions = {photo: text for stop in site["tour"] for photo, text in stop["captions"].items()}
     assert len(names) == len(set(names))  # the app tells stops apart by name
-    assert len(photos) == len(set(photos)) == 72
-    assert {"Entrance", "Field", "Main stairs", "Lobby", "Prayer area", "Glass corridor"} <= set(names)
+    assert len(photos) == len(set(photos))
+    assert len([p for p in photos if not p.startswith(NOVUS_PHOTOS)]) == 72
+    assert len([p for p in photos if p.startswith(NOVUS_PHOTOS)]) == 77
+    assert {"Entrance", "Field", "Main stairs", "Lobby", "Prayer area", "Glass corridor", "Novus Library"} <= set(names)
     assert "EEE faculty room" in captions["/photos/edu/55.jpg"]
     assert "CSE faculty room" in captions["/photos/edu/48.jpg"]
+    assert captions["/photos/edu/novus/104.jpg"] == "Novus Classroom 703"
+
+
+def test_no_photo_of_a_wifi_notice_is_shown(client: TestClient, db: Session) -> None:
+    load_campus(db, edu())
+
+    photos = {photo for stop in campuses(client)["main"]["site"]["tour"] for photo in stop["photos"]}
+    assert not photos & {f"{NOVUS_PHOTOS}{n}.jpg" for n in (33, 34, 56, 108)}
 
 
 def test_a_caption_for_a_photo_the_stop_does_not_have_is_refused() -> None:

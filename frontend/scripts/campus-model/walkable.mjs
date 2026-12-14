@@ -14,7 +14,7 @@ const SEED_REACH = 2; // metres from a photo spot to the floor it stands for
 const SEED_HEIGHT = 0.5; // and up or down: not onto the desk beside it
 /** Heights are stored as one byte: 0 is "no floor". */
 const LOWEST = -1;
-const RISE = 0.05;
+const RISE = 0.125; // up to 30.75 m: the top floor of Novus is at 29 m, on its 5 m plinth
 /** Hanging plants, which people brush past. */
 const SOFT = new Set(["vine", "leaf"]);
 const PLANTS = { TREE: { radius: 0.45, height: 3 }, SHRUB: { radius: 0.3, height: 0.9 } };

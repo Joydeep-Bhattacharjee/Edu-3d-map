@@ -512,9 +512,10 @@ class LayoutIn(BaseModel):
 
 
 class FootprintIn(LayoutIn):
-    """A building's rectangle on the campus. rotation is in degrees."""
+    """A building's rectangle on the campus. rotation is in degrees; base is how high its ground floor stands, in metres."""
 
     rotation: Annotated[float, Field(ge=-360, le=360, allow_inf_nan=False)] = 0
+    base: Annotated[float, Field(ge=-50, le=100, allow_inf_nan=False)] = 0
 
 
 class CampusIn(BaseModel):

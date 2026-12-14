@@ -1,13 +1,17 @@
 /** Everything around the buildings: ground, road, canopy, amphitheatre, lawn and trees. Places from the satellite image. */
 import { DetailedPart as Part } from "./details.mjs";
 import { mix, seeded } from "./kit.mjs";
+import { OUTLINE as NOVUS } from "./novus.mjs";
+import { novusCourt } from "./novusCourt.mjs";
+import { COMPLEX } from "./novusFrame.mjs";
+import { ROAD_GAP, novusGate } from "./novusGate.mjs";
 import { isInside, streets } from "./streets.mjs";
 
 const ORIGIN = { e: 0, n: 0 };
 const HILL = 3.4; // the campus gate and the kiosk stand about one storey above the plaza
 
 export const CAMPUS = [
-  [-98, 3], [-48, 2], [-36, 2], [-34, 14], [-25, 18], [-13, 38], [20, 38], [30, 30], [36, 6], [62, -8], [95, -22], [85, -70], [58, -67], [-10, -55], [-32, -50], [-37, -45], [-66, -41], [-98, -37],
+  [-98, 3], [-48, 2], [-36, 2], [-34, 14], [-25, 18], [-13, 38], [20, 38], [22.7, 41], [45.1, 36.3], [44.1, 22.5], [47, 12.7], [43.4, -6.5], [62, -8], [95, -22], [85, -70], [58, -67], [-10, -55], [-32, -50], [-37, -45], [-66, -41], [-98, -37],
 ];
 /** Where the campus road comes down from the gate to the streets. */
 export const APPROACH = [[4, 36], [24, 36], [30, 80], [8, 80]];
@@ -24,15 +28,35 @@ function roadEdges() {
   });
 }
 
+/** The height of the road where it passes `north`. */
+function roadHeight(north) {
+  const i = Math.max(0, ROAD.findIndex(([, n]) => n < north) - 1);
+  const [[, n0, h0], [, n1, h1]] = [ROAD[i], ROAD[Math.min(i + 1, ROAD.length - 1)]];
+  return n0 === n1 ? h0 : h0 + ((h1 - h0) * (north - n0)) / (n1 - n0);
+}
+
+/** The shares of an edge from `start` to `end` left after the gap for the steps up to the ID building. */
+function besideGap(from, to, [start, end]) {
+  const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  const t = ((ROAD_GAP.at[0] - from[0]) * (to[0] - from[0]) + (ROAD_GAP.at[1] - from[1]) * (to[1] - from[1])) / length ** 2;
+  const away = Math.hypot(...mix(from, to, t).slice(0, 2).map((value, k) => value - ROAD_GAP.at[k]));
+  const [cut0, cut1] = [t - ROAD_GAP.half / length, t + ROAD_GAP.half / length];
+  if (away > 1 || cut1 < start || cut0 > end) return [[start, end]];
+  return [[start, cut0], [cut1, end]].filter(([a, b]) => b - a > 0.01);
+}
+
 function road(part) {
   const edges = roadEdges();
   for (let i = 0; i < edges.length - 1; i += 1) {
     const [[a, b], [c, d]] = [edges[i], edges[i + 1]];
     part.plate("road", [a, b, d, c], Math.max(a[2], c[2]) + 0.3);
     for (const [from, to] of [[a, c], [b, d]]) {
-      part.beam("curb", [from[0], from[1], from[2] + 0.2], [to[0], to[1], to[2] + 0.2], 0.35, 0.7);
-      const [start, end] = [0.02, 0.98].map((share) => mix(from, to, share));
-      part.beam("hedge", [start[0], start[1], start[2] + 0.75], [end[0], end[1], end[2] + 0.75], 0.7, 0.6);
+      for (const [start, end] of besideGap(from, to, [0, 1]).map((piece) => piece.map((share) => mix(from, to, share)))) {
+        part.beam("curb", [start[0], start[1], start[2] + 0.2], [end[0], end[1], end[2] + 0.2], 0.35, 0.7);
+      }
+      for (const [start, end] of besideGap(from, to, [0.02, 0.98]).map((piece) => piece.map((share) => mix(from, to, share)))) {
+        part.beam("hedge", [start[0], start[1], start[2] + 0.75], [end[0], end[1], end[2] + 0.75], 0.7, 0.6);
+      }
     }
   }
 }
@@ -119,10 +143,6 @@ function smallBuildings(part) {
   part.box("stoneDark", [-13.7, -9.3], [3.5, 7.7], [HILL + 2.4, HILL + 2.7]);
   part.stairs("stoneDark", [-20.4, -2.6, 0.1], [-15.4, 4.2, HILL], 2, 18);
   part.prism("stoneDark", [[-16.3, 4.7], [-14.5, 3.4], [-13.9, 1.7], [-12.8, 3.2], [-13.9, 3.3], [-13.9, 6], [-15.2, 6]], [0, HILL]); // from the steps to the roof terrace: photo 37
-  // The planted brick house below the road.
-  const house = [[12.9, 4], [23.5, 1.8], [21.1, -9.7], [10.4, -7.5]];
-  part.prism("brick", house, [0, 2.8]);
-  part.prism("hedge", house, [2.8, 3.5]);
   // The covered passage beside the academic building, and the ivy wall.
   part.box("concrete", [-43, -33.6], [-11.4, -6.6], [2.8, 3.1]);
   part.glazing([-41, -7], [-41, -11], [0.2, 2.7]);
@@ -146,13 +166,21 @@ const GROVES = [
   { corners: [[-93, -1], [-50, -2], [-50, -0.6], [-93, -0.2]], count: 11, size: [4, 6] },
 ];
 
+const CROWN = 3; // metres a crown spreads from its trunk
+
+/** No tree grows through the walls of Novus or on the way into it. */
+function isBesideNovus([e, n]) {
+  return [[0, 0], [CROWN, 0], [-CROWN, 0], [0, CROWN], [0, -CROWN]].some(([de, dn]) => [NOVUS, COMPLEX].some((outline) => isInside(outline, [e + de, n + dn])));
+}
+
 function trees(part, random) {
   for (const { corners, count, size } of GROVES) {
     for (let i = 0; i < count; i += 1) {
       const shares = corners.map(() => random() ** 2);
       const total = shares.reduce((sum, share) => sum + share, 0);
       const at = corners.reduce(([e, n], corner, k) => [e + (corner[0] * shares[k]) / total, n + (corner[1] * shares[k]) / total], [0, 0]);
-      part.tree([...at, groundAt(at)], size[0] + random() * (size[1] - size[0]));
+      const height = size[0] + random() * (size[1] - size[0]); // drawn even when the tree is skipped, so the others stay put
+      if (!isBesideNovus(at)) part.tree([...at, groundAt(at)], height);
     }
   }
   part.tree([-27, -6.4, 0.9], 4); // the frangipani in its planter
@@ -169,5 +197,7 @@ export function campusSite() {
   const tall = new Part("SITE_TALL", ORIGIN);
   for (const build of [canopy, sign, smallBuildings]) build(tall);
   trees(tall, seeded(42));
+  novusGate(ground, tall, roadHeight(ROAD_GAP.at[1]), seeded(164));
+  novusCourt(ground, tall);
   return [ground, tall];
 }
