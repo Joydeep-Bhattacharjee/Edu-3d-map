@@ -61,7 +61,8 @@ def reset_database(url: str) -> None:
 def settings(tmp_path: Path) -> Iterator[Settings]:
     url = configured_test_url()
     reset_database(url)
-    yield Settings(
+    yield Settings(  # type: ignore[call-arg]
+        _env_file=None,  # a developer's backend/.env (e.g. Supabase settings) must not leak into tests
         database_url=url,
         upload_dir=tmp_path / "uploads",
         auth_mode="dev",

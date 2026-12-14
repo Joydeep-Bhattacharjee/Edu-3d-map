@@ -27,7 +27,17 @@ export default defineConfig({
       command: `${python} -m app.seed --reset && ${python} -m uvicorn app.main:create_app --factory --port ${API_PORT}`,
       cwd: "../backend",
       url: `http://127.0.0.1:${API_PORT}/healthz`,
-      env: { CT_DATABASE_URL: "sqlite:///var/e2e.db", CT_AUTH_MODE: "dev", CT_UPLOAD_DIR: "var/e2e-uploads" },
+      // Set every value a developer's backend/.env might change (e.g. for Supabase): e2e signs in
+      // as made-up @example.edu users on its own SQLite database.
+      env: {
+        CT_DATABASE_URL: "sqlite:///var/e2e.db",
+        CT_AUTH_MODE: "dev",
+        CT_UPLOAD_DIR: "var/e2e-uploads",
+        CT_ALLOWED_EMAIL_DOMAINS: "",
+        CT_ADMIN_EMAILS: "",
+        CT_SUPABASE_JWKS_URL: "",
+        CT_JWT_ISSUER: "",
+      },
       reuseExistingServer: false,
       timeout: 60_000,
     },
@@ -35,7 +45,13 @@ export default defineConfig({
       // Explicit host: on Windows "localhost" can bind IPv6 only, while the probe uses 127.0.0.1.
       command: "npm run dev -- --strictPort --host 127.0.0.1",
       url: `http://127.0.0.1:${WEB_PORT}`,
-      env: { CT_API_PROXY: `http://127.0.0.1:${API_PORT}`, CT_WEB_PORT: String(WEB_PORT) },
+      // Empty Supabase values beat frontend/.env.local, so the page offers dev sign-in.
+      env: {
+        CT_API_PROXY: `http://127.0.0.1:${API_PORT}`,
+        CT_WEB_PORT: String(WEB_PORT),
+        VITE_SUPABASE_URL: "",
+        VITE_SUPABASE_ANON_KEY: "",
+      },
       reuseExistingServer: false,
       timeout: 60_000,
     },

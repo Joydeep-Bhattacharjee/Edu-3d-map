@@ -65,6 +65,8 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    // Tests use dev sign-in, whatever Supabase settings a developer keeps in .env.local.
+    env: { VITE_SUPABASE_URL: "", VITE_SUPABASE_ANON_KEY: "" },
     testTimeout: 20_000,
     setupFiles: ["./src/test/setup.ts"],
     css: false,
